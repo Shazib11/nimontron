@@ -67,8 +67,8 @@ public class App extends Prompt {
   }
   static String un(String s){ return EN?s:bn(s); }
   static String[] live(S s){ String[] q=tpls(); String o=""; for(int i=0;i<q.length;i++) if((","+s.off+",").indexOf(","+q[i]+",")<0) o=o+(len(o)>0?",":"")+q[i]; return o.split(","); }
-  static D demo(String k){ D e=fresh(EN); e.tpl=k; e.pal=k.equals("nodi")?3:(k.equals("rickshaw")?2:(k.equals("kham")?1:0)); if(k.equals("jonmodin")){ setType(e,"birthday"); e.tpl=k; } return e; }
-  static double poster(String k){ return k.equals("dorja")?1.8:(k.equals("kham")?8.6:(k.equals("moyur")?8.4:(k.equals("nodi")?6.6:(k.equals("rickshaw")?3.4:(k.equals("jamdani")?7.4:(k.equals("jonmodin")?3.7:9.3)))))); }
+  static D demo(String k){ D e=fresh(EN); setTpl(e,k); e.pal=k.equals("nodi")?3:(k.equals("rickshaw")?2:(k.equals("kham")?1:0)); if(k.equals("chand")) setType(e,"eid"); return e; }
+  static double poster(String k){ if(k.equals("mehedi")) return 8.2; if(k.equals("mondop")) return 7.6; if(k.equals("chand")) return 3.6; if(k.equals("fita")) return 2.0; return k.equals("dorja")?1.8:(k.equals("kham")?8.6:(k.equals("moyur")?8.4:(k.equals("nodi")?6.6:(k.equals("rickshaw")?3.4:(k.equals("jamdani")?7.4:(k.equals("jonmodin")?3.7:9.3)))))); }
   /** প্রতিদিন নিজে থেকে বদলায়: বাংলা তারিখ আর আজকের লেখা */
   static double today(G g,S s,double W,double y){
     String[] r=row(todayRow(s.yy,s.mm,s.dd)); String w=EN?(len(s.wen)>0?s.wen:r[2]):(len(s.wbn)>0?s.wbn:r[1]); g.font("body",16); int k=g.wrap(w,W-80).length; double h=132+k*25;
@@ -97,19 +97,19 @@ public class App extends Prompt {
     double x=20; for(int i=0;i<id.length;i++){ g.font("bold",15); double w=g.mw(lab[i])+(len(dot[i])>0?46:28); if(x+w>W-20){ x=20; y=y+52; } x=x+chip(g,s,pre+id[i],lab[i],x,y,id[i].equals(cur),dot[i]); } return y+58;
   }
   static double make(G g,S s,double W){
-    D d=s.d; double y=tools(g,s,W)+16; String[] q=live(s); String[] n=new String[8]; String[] z=new String[8]; for(int i=0;i<q.length;i++){ n[i]=tplInfo(q[i])[0]; z[i]=""; }
+    D d=s.d; double y=tools(g,s,W)+16; String[] q=live(s); String[] n=new String[12]; String[] z=new String[12]; for(int i=0;i<q.length;i++){ n[i]=tplInfo(q[i])[0]; z[i]=""; }
     t(g,tr("ডিজাইন"),20,y+16,"bold",15,0,TEAL); y=chips(g,s,W,y+26,"tpl2:",q,n,d.tpl,z);
     t(g,tr("রং"),20,y+14,"bold",15,0,TEAL); y=chips(g,s,W,y+24,"pal:",new String[]{"0","1","2","3"},new String[]{palName(0),palName(1),palName(2),palName(3)},""+d.pal,new String[]{pal(0)[0],pal(1)[0],pal(2)[0],pal(3)[0]})+6;
     boolean c=couple(d); double hw=(W-52)/2; double x2=32+hw;
     field(g,s,"type",tr("অনুষ্ঠান"),typeBn(d.type),20,y,hw); y=y+field(g,s,"lang",tr("ভাষা"),d.lang.equals("en")?"English":tr("বাংলা"),x2,y,hw);
     if(c){ field(g,s,"f:a",tr("বরের নাম"),d.a,20,y,hw); y=y+field(g,s,"f:b",tr("কনের নাম"),d.b,x2,y,hw); y=y+field(g,s,"f:fa",tr("বরের পরিচয়"),d.fa,20,y,W-40); y=y+field(g,s,"f:fb",tr("কনের পরিচয়"),d.fb,20,y,W-40); }
-    else { y=y+field(g,s,"f:a",tr("সন্তানের নাম"),d.a,20,y,W-40); y=y+field(g,s,"f:fa",tr("এক লাইনে পরিচয়"),d.fa,20,y,W-40); }
+    else { y=y+field(g,s,"f:a",labA(d),d.a,20,y,W-40); y=y+field(g,s,"f:fa",tr("এক লাইনে পরিচয়"),d.fa,20,y,W-40); }
     field(g,s,"date",tr("তারিখ"),un(""+num(d.date,8,10))+" "+month(d),20,y,hw); y=y+field(g,s,"time",tr("সময়"),clock(d),x2,y,hw);
     y=y+field(g,s,"f:venue",tr("জায়গার নাম"),d.venue,20,y,W-40); y=y+field(g,s,"f:area",tr("ঠিকানা"),d.area,20,y,W-40); y=y+field(g,s,"f:msg",tr("শেষ কথা"),d.msg,20,y,W-40); y=y+field(g,s,"f:host",tr("নিমন্ত্রণে"),d.host,20,y,W-40);
     y=y+6; btn(g,s,"photo",tr("ভিডিওতে ছবি বসান"),20,y,W-40,50,1); y=y+64; if(!paid(d,s.code)){ btn(g,s,"code",tr("টাকা দিয়েছি, কোড বসাব"),20,y,W-40,50,1); y=y+64; }
-    if(len(C.SITE)>0){ btn(g,s,"link",tr("অতিথির লিংক কপি"),20,y,W-40,50,1); y=y+64; } btn(g,s,"export",tr("ভিডিও বানান"),20,y,W-40,54,0); return y+60;
+    if(len(C.SITE)>0){ btn(g,s,"link",tr("অতিথির লিংক বানান"),20,y,W-40,50,1); y=y+64; } btn(g,s,"export",tr("ভিডিও বানান"),20,y,W-40,54,0); return y+60;
   }
-  static String typeBn(String k){ if(k.equals("holud")) return tr("গায়ে হলুদ"); if(k.equals("bou")) return tr("বউভাত"); if(k.equals("anniv")) return tr("বিবাহবার্ষিকী"); if(k.equals("birthday")) return tr("জন্মদিন"); if(k.equals("onno")) return tr("অন্নপ্রাশন"); if(k.equals("aqiqa")) return tr("আকিকা"); return tr("বিয়ে"); }
+  static String typeBn(String k){ if(k.equals("holud")) return tr("গায়ে হলুদ"); if(k.equals("bou")) return tr("বউভাত"); if(k.equals("anniv")) return tr("বিবাহবার্ষিকী"); if(k.equals("birthday")) return tr("জন্মদিন"); if(k.equals("onno")) return tr("অন্নপ্রাশন"); if(k.equals("aqiqa")) return tr("আকিকা"); if(k.equals("mehendi")) return tr("মেহেদি"); if(k.equals("eid")) return tr("ঈদের দাওয়াত"); if(k.equals("event")) return tr("উদ্বোধন বা অনুষ্ঠান"); return tr("বিয়ে"); }
   static double toon(G g,S s,double W){
     D d=s.d; double y=tools(g,s,W)+14; t(g,tr("কে কী বলবে"),20,y+26,"head",26,0,INK); y=y+36; y=y+txt(g,s,tr("প্রতি লাইন একটা দৃশ্য। চাপ দিয়ে কথা বদলান।"),20,y,W-40,15,22,SOFT,2)+10;
     y=chips(g,s,W,y,"skin:",new String[]{"0","1","2","3"},new String[]{"","","",""},""+d.skin,new String[]{skinc(0),skinc(1),skinc(2),skinc(3)})+2;
@@ -127,9 +127,16 @@ public class App extends Prompt {
     return y;
   }
   static int count(String gs,String st){ int n=0; String[] l=gs.split("\n"); for(int i=0;i<l.length;i++){ String[] q=l[i].split("~"); if(q.length>2&&q[2].equals(st)) n=n+1; } return n; }
+  /** ছোট লিংকে অতিথিরা যা জানিয়েছেন */
+  static double online(G g,S s,double W,double y){
+    if(len(s.inv)==0) return y; String[] l=s.rs.split("\n"); int n=len(s.rs)>0?l.length:0; int c=0; for(int i=0;i<n;i++){ String[] q=l[i].split("~"); if(q[1].equals("1")) c=c+Integer.parseInt(q[2]); }
+    t(g,tr("লিংক থেকে উত্তর"),20,y+24,"head",23,0,INK); t(g,un(""+s.vw)+tr(" বার খোলা, ")+un(""+c)+tr(" জন আসছেন"),20,y+50,"bold",15,0,PINK); y=y+64; double bw=(W-52)/2; btn(g,s,"replies",tr("নতুন উত্তর আনুন"),20,y,bw,46,1); btn(g,s,"mypage",tr("ছবি, গান, প্রিন্ট"),32+bw,y,bw,46,1); y=y+60;
+    for(int i=0;i<n&&i<40;i++){ String[] q=l[i].split("~"); String w=q.length>3?q[3]:""; double h=58; if(len(w)>0){ g.font("body",15); h=h+g.wrap(w,W-76).length*22; } if(on(s,y,h)){ g.begin(); g.rr(20,y,W-40,h-8,16); g.fi(q[1].equals("1")?"#e2f5ea":(q[1].equals("2")?"#fff0cc":"#fbe6ee")); tfit(g,q[0],38,y+31,"bold",17,W-190,0,INK); t(g,q[1].equals("1")?un(q[2])+tr(" জন আসছেন"):(q[1].equals("2")?tr("হয়তো"):tr("পারছেন না")),W-38,y+31,"bold",14.5,2,SOFT); if(len(w)>0) txt(g,s,w,38,y+38,W-76,15,22,INK,0); } y=y+h; }
+    return y+18;
+  }
   static double guest(G g,S s,double W){
     double y=0; g.begin(); g.re(0,-900,W,900+178); g.fi(TEAL); t(g,tr("অতিথির খাতা"),20,46,"head",28,0,"#ffffff"); String[] lb=new String[]{tr("পাঠানো"),tr("আসছেন"),tr("পারছেন না")}; for(int i=0;i<3;i++){ double cx=W*(i+0.5)/3; int c=count(s.guests,""+(i+1)); if(i==0) c=c+count(s.guests,"2")+count(s.guests,"3"); t(g,un(""+c),cx,112,"head",44,1,GOLD); t(g,lb[i],cx,142,"bold",15,1,"#dcebea"); } y=194;
-    btn(g,s,"gadd",tr("অতিথি যোগ করুন"),20,y,W-40,52,0); y=y+68; if(len(s.guests)==0){ y=y+txt(g,s,tr("নাম আর ফোন নম্বর লিখে রাখুন। এক চাপে WhatsApp-এ দাওয়াতের লেখা চলে যাবে, আর কে আসছেন সেটা এখানেই দাগ দিয়ে রাখবেন। এই খাতা শুধু আপনার ফোনে থাকে।"),20,y,W-40,16.5,26,SOFT,0); return y+20; }
+    btn(g,s,"gadd",tr("অতিথি যোগ করুন"),20,y,W-40,52,0); y=y+68; y=online(g,s,W,y); if(len(s.guests)==0){ y=y+txt(g,s,tr("নাম আর ফোন নম্বর লিখে রাখুন। এক চাপে WhatsApp-এ দাওয়াতের লেখা চলে যাবে, আর কে আসছেন সেটা এখানেই দাগ দিয়ে রাখবেন। এই খাতা শুধু আপনার ফোনে থাকে।"),20,y,W-40,16.5,26,SOFT,0); return y+20; }
     String[] l=s.guests.split("\n"); String[] st=new String[]{tr("পাঠাইনি"),tr("পাঠিয়েছি"),tr("আসছেন"),tr("পারছেন না")}; String[] sc=new String[]{"#e6eeee","#fff0cc","#cdeedd","#fbdcea"};
     for(int i=0;i<l.length;i++){ String[] q=l[i].split("~"); int k=Integer.parseInt(q[2]); if(on(s,y,118)){ g.begin(); g.rr(20,y,W-40,110,18); g.fi("#ffffff"); g.st("#0d4a4d26",1.4); tfit(g,q[0],36,y+32,"bold",18,W-110,0,INK); t(g,un(q[1]),W-60,y+32,"body",14,2,SOFT); t(g,"×",W-38,y+33,"bold",22,1,SOFT); g.begin(); g.rr(36,y+52,(W-84)/2,44,22); g.fi(sc[k]); t(g,st[k],36+(W-84)/4,y+80,"bold",15.5,1,INK); }
       hit(s,"gst:"+i,36,y+52,(W-84)/2,44); hit(s,"gdel:"+i,W-58,y+4,40,42); btn(g,s,"gsend:"+i,"WhatsApp",48+(W-84)/2,y+52,(W-84)/2,44,2); y=y+122; }
@@ -148,21 +155,22 @@ public class App extends Prompt {
     if(k.equals("ui")){ h.lang(EN?"bn":"en"); return; } if(k.equals("daily")){ String[] r=row(todayRow(s.yy,s.mm,s.dd)); h.copy(EN?(len(s.wen)>0?s.wen:r[2]):(len(s.wbn)>0?s.wbn:r[1])); }
     if(k.equals("play")){ s.play=!s.play; if(s.snd){ s.snd=false; h.sound(false); } }
     if(k.equals("snd")){ s.snd=!s.snd; if(s.snd){ s.t=0; s.play=true; } h.sound(s.snd); }
-    if(k.equals("type")) h.choose("type",tr("অনুষ্ঠান"),tr("wedding=বিয়ে|holud=গায়ে হলুদ|bou=বউভাত|anniv=বিবাহবার্ষিকী|birthday=জন্মদিন|onno=অন্নপ্রাশন|aqiqa=আকিকা"));
+    if(k.equals("type")) h.choose("type",tr("অনুষ্ঠান"),tr("wedding=বিয়ে|holud=গায়ে হলুদ|mehendi=মেহেদি|bou=বউভাত|anniv=বিবাহবার্ষিকী|birthday=জন্মদিন|onno=অন্নপ্রাশন|aqiqa=আকিকা|eid=ঈদের দাওয়াত|event=উদ্বোধন বা অনুষ্ঠান"));
     if(k.equals("lang")) h.choose("lang",tr("দাওয়াতের ভাষা"),tr("bn=বাংলা|en=English"));
     if(k.equals("date")) h.date(d.date); if(k.equals("time")) h.time(d.time); if(k.equals("photo")) h.photo(); if(k.equals("export")){ if(s.snd){ s.snd=false; h.sound(false); } h.export(); }
     if(k.equals("f")) h.input(v,v.equals("a")?tr("নাম"):(v.equals("b")?tr("কনের নাম"):(v.equals("venue")?tr("জায়গার নাম"):(v.equals("area")?tr("ঠিকানা"):(v.equals("msg")?tr("শেষ কথা"):(v.equals("host")?tr("নিমন্ত্রণে"):(v.equals("looks")?tr("চেহারার বর্ণনা"):tr("পরিচয়"))))))),get(d,v),"text");
     if(k.equals("line")){ String l=script(d)[i]; h.input("line:"+i,tr("কী বলবে"),l.substring(l.indexOf(":")+1),"long"); s.t=i*SAY+0.1; }
-    if(k.equals("who")) h.choose("who:"+i,tr("কে বলবে"),tr("bor=বর|kone=কনে|bor+kone=বর ও কনে|dada=দাদু|dadi=দাদি|khoka=খোকা|khuki=খুকি|mama=মামা"));
+    if(k.equals("who")) h.choose("who:"+i,tr("কে বলবে"),tr("bor=বর|kone=কনে|bor+kone=বর ও কনে|baba=বাবা|ma=মা|bondhu=বন্ধু|apa=আপা|dada=দাদু|dadi=দাদি|khoka=খোকা|khuki=খুকি|mama=মামা"));
     if(k.equals("del")){ String[] l=script(d); if(l.length>1) d.lines=join(l,i); else h.toast(tr("একটা দৃশ্য তো থাকতেই হবে")); s.t=0; }
     if(k.equals("add")){ if(script(d).length<12) d.lines=join(script(d),-1)+"\nmama:আমিও যাব, রিকশা তৈরি!"; else h.toast(tr("১২টার বেশি দৃশ্য হলে ভিডিও বেশি লম্বা হয়")); }
     if(k.equals("auto")){ d.lines=""; s.t=0; }
     if(k.equals("copy")) h.copy(step(d,i)[4]); if(k.equals("copyall")) h.copy(allSteps(d)); if(k.equals("open")) h.open(step(d,i)[2]);
     if(k.equals("code")) h.input("code",tr("৮ অঙ্কের কোড"),"","num");
-    if(k.equals("link")){ h.copy(C.SITE+"/i.html#"+b64(pack(d))); }
-    if(k.equals("order")){ boolean q=v.equals("custom"); h.order(q?"custom":(v.equals("toon")?"cartoon":"video")); h.open("https://wa.me/"+C.WHATSAPP+"?text="+enc(C.BRAND+(q?tr(": আমার ছবি দিয়ে কার্টুন দাওয়াত বানিয়ে দিন"):tr(": নাম ছাড়া ভিডিও চাই\nডিজাইন: ")+tplInfo(d.tpl)[0]+tr("\nনাম: ")+names(d)+tr("\nতারিখ: ")+d.date+tr("\nদাম: ৳")+(v.equals("toon")?C.PCARTOON:C.PVIDEO)))); }
+    if(k.equals("link")){ if(len(s.inv)>0) h.choose("link",tr("অতিথির লিংক"),tr("save=আগের লিংকেই সেভ করুন|new=নতুন লিংক বানান")); else h.publish(true); }
+    if(k.equals("replies")) h.replies(); if(k.equals("mypage")) h.open(C.SITE+(EN?"/en/my-invitation":"/amar-dawat")+"#"+s.inv+"."+s.ikey);
+    if(k.equals("order")){ s.okind=v.equals("custom")?"custom":(v.equals("toon")?"cartoon":"video"); if(v.equals("custom")&&len(C.WHATSAPP)>0) h.open("https://wa.me/"+C.WHATSAPP+"?text="+enc(C.BRAND+tr(": আমার ছবি দিয়ে কার্টুন দাওয়াত বানিয়ে দিন"))); else h.input("ophone",tr("আপনার WhatsApp নম্বর"),s.oph,"num"); }
     if(k.equals("gadd")) h.input("gname",tr("অতিথির নাম"),"","text");
-    if(k.equals("gst")||k.equals("gsend")){ String[] l=s.guests.split("\n"); String[] q=l[i].split("~"); int st=Integer.parseInt(q[2]); if(k.equals("gst")) st=(st+1)%4; else { if(st==0) st=1; h.open("https://wa.me/"+phone(q[1])+"?text="+enc(invite(d,q[0])+(len(C.SITE)>0?"\n"+C.SITE+"/i.html#"+b64(pack(d)):""))); } l[i]=q[0]+"~"+q[1]+"~"+st; s.guests=join(l,-1); }
+    if(k.equals("gst")||k.equals("gsend")){ String[] l=s.guests.split("\n"); String[] q=l[i].split("~"); int st=Integer.parseInt(q[2]); if(k.equals("gst")) st=(st+1)%4; else { if(st==0) st=1; h.open("https://wa.me/"+phone(q[1])+"?text="+enc(invite(d,q[0])+(len(s.inv)>0?"\n"+C.SITE+"/d/"+s.inv+"?g="+enc(q[0]):(len(C.SITE)>0?"\n"+C.SITE+"/i.html#"+b64(pack(d)):"")))); } l[i]=q[0]+"~"+q[1]+"~"+st; s.guests=join(l,-1); }
     if(k.equals("gdel")) s.guests=join(s.guests.split("\n"),i);
     h.keep();
   }
@@ -178,6 +186,9 @@ public class App extends Prompt {
     if(p.equals("type")){ setType(d,v); s.t=0; } if(p.equals("lang")) setLang(d,v); if(p.equals("date")) d.date=v; if(p.equals("time")) d.time=v;
     if(p.equals("line")&&len(v)>0){ String[] l=script(d); l[i]=l[i].substring(0,l[i].indexOf(":")+1)+v; d.lines=join(l,-1); } if(p.equals("who")){ String[] l=script(d); l[i]=v+l[i].substring(l[i].indexOf(":")); d.lines=join(l,-1); s.t=i*SAY+0.1; }
     if(p.equals("code")){ String q=""; for(int j=0;j<len(v);j++){ int z="০১২৩৪৫৬৭৮৯".indexOf(v.substring(j,j+1)); q=q+(z>=0?""+z:v.substring(j,j+1)); } h.check(d.a.trim(),couple(d)?d.b.trim():"",d.date,q.trim()); }
+    if(p.equals("link")) h.publish(v.equals("new"));
+    if(p.equals("ophone")){ s.oph=v; if(len(phone(v))<13) h.toast(tr("ফোন নম্বরটা ঠিক না। যেমন 01712345678")); else if(len(C.PAY)>0&&!s.okind.equals("custom")) h.input("otrx",tr("টাকা পাঠান, তারপর TrxID দিন")+"\n"+C.PAY+"\n৳"+un(""+(s.okind.equals("cartoon")?C.PCARTOON:C.PVIDEO)),"","text"); else h.order(s.okind,phone(v),""); }
+    if(p.equals("otrx")) h.order(s.okind,phone(s.oph),v);
     if(p.equals("gname")&&len(v)>0){ s.gn=v; h.input("gphone",v+tr(": WhatsApp নম্বর"),"","num"); } if(p.equals("gphone")) s.guests=s.guests+(len(s.guests)>0?"\n":"")+s.gn+"~"+(len(phone(v))>0?v:"-")+"~0";
     h.keep();
   }

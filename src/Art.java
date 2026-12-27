@@ -1005,7 +1005,7 @@ public class Art extends H {
         if(q==1){ d.a=L(d,"আয়ান","Ayaan"); d.fa=k.equals("birthday")?L(d,"আমাদের সোনামণির পাঁচ বছর","Our little star turns five"):L(d,"আমাদের আদরের সন্তান","Our beloved child"); d.host=L(d,"মা ও বাবা","Mum and Dad"); }
         if(q==2){ d.a=L(d,"করিম পরিবার","Karim Family"); d.fa=L(d,"ঈদের দিনে আমাদের বাসায় দাওয়াত","Join us at home on Eid day"); d.host=L(d,"পরিবারের সবার পক্ষ থেকে","From all of us"); }
         if(q==3){ d.a=L(d,"রূপসী ফ্যাশন","Ruposhi Fashion"); d.fa=L(d,"নতুন শোরুমের দরজা খুলছে","Our new showroom is opening"); d.host=L(d,"কর্তৃপক্ষ","The Management"); } } }
-    if(!suits(d.tpl,k)||(k.equals("mehendi")&&!was)) d.tpl=home(k);
+    if(!suits(d.tpl,k)||((k.equals("mehendi")||k.equals("eid")||k.equals("event"))&&!d.tpl.equals("cartoon")&&!was)) d.tpl=home(k);
   }
   static void setTpl(D d,String k){ if(!suits(k,d.type)) setType(d,k.equals("jonmodin")?"birthday":(k.equals("fita")?"event":(k.equals("mehedi")?"mehendi":"wedding"))); d.tpl=k; }
   static String labA(D d){ int q=group(d.type); return q==0?tr("বরের নাম"):(q==1?tr("সন্তানের নাম"):(q==2?tr("পরিবারের নাম"):tr("প্রতিষ্ঠানের নাম"))); }

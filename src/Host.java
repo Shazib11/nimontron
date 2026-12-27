@@ -3,5 +3,5 @@ package com.digitalinvitationcard.app;
 public interface Host {
   void input(String key,String title,String cur,String kind);
   void date(String cur); void time(String cur); void photo(); void export(); void sound(boolean on);
-  void copy(String s); void open(String url); void toast(String s); void keep(); void lang(String l); void order(String kind); void check(String a,String b,String date,String code); void choose(String key,String title,String items);
+  void copy(String s); void open(String url); void toast(String s); void keep(); void lang(String l); void order(String kind,String phone,String trx); void publish(boolean fresh); void replies(); void check(String a,String b,String date,String code); void choose(String key,String title,String items);
 }

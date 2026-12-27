@@ -4,7 +4,7 @@ const Pay={KEY:'dic-ord',ref:'',off:0,
   list(){try{return JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch{return []}},save(l){try{localStorage.setItem(this.KEY,JSON.stringify(l.slice(-8)))}catch{}},
   un:s=>EN?String(s):bn(String(s)),
   el(t,p={},...k){const e=document.createElement(t);for(const [a,v] of Object.entries(p))a in e&&a!=='list'?e[a]=v:e.setAttribute(a,v);e.append(...k.filter(x=>x!=null&&x!==false));return e},
-  dlg(...k){document.getElementById('dg')?.remove();const x=this.el('button',{className:'dgx',type:'button',ariaLabel:tr('বন্ধ করুন'),textContent:'×',onclick:()=>d.close()}),d=this.el('dialog',{id:'dg',className:'dg'},x,...k);d.onclick=e=>e.target===d&&d.close();document.body.append(d);d.showModal();return d},
+  dlg(...k){document.getElementById('dg')?.remove();const x=this.el('button',{className:'dgx',type:'button',ariaLabel:tr('বন্ধ করুন'),textContent:'×',onclick:()=>d.close()}),d=this.el('dialog',{id:'dg',className:'dg'},x,...k);d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();return d},
   names:{video:()=>tr('পরিষ্কার ভিডিও'),cartoon:()=>tr('কার্টুন দাওয়াত'),custom:()=>tr('আমরা বানিয়ে দিই')},
   async useRef(c){c=String(c||'').trim();if(!c){this.ref='';this.off=0;return false}try{const j=await (await fetch('/api/order?ref='+encodeURIComponent(c))).json();if(j.ok){this.ref=j.code;this.off=j.off;try{localStorage.setItem('dic-ref',j.code)}catch{}return true}}catch{}this.ref='';this.off=0;return false},
   async open(d,kind){const el=this.el.bind(this),un=this.un;if(!this.ref){let r='';try{r=new URLSearchParams(location.search).get('r')||localStorage.getItem('dic-ref')||''}catch{}if(r)await this.useRef(r)}

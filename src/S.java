@@ -33,5 +33,11 @@ public class S {
   public int yy=2026;
   public int mm=12;
   public int dd=27;
+  public String inv="";
+  public String ikey="";
+  public String rs="";
+  public int vw=0;
+  public String oph="";
+  public String okind="video";
   public D d=new D();
 }

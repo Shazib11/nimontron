@@ -53,7 +53,8 @@ Also inside
 Free videos carry our name in small letters at the bottom. You can order a version without it from inside the app.
 
 ## Data safety ফর্মে যা লিখবেন
-- অর্ডার বোতাম চাপলে নাম আর তারিখ সার্ভারে যায় (Name, collected, App functionality), মুছতে বললে মুছে দেওয়া হয়
+- অর্ডার দিলে নাম, ফোন নম্বর, তারিখ আর TrxID সার্ভারে যায় (Name, Phone number, Purchase history: collected, App functionality), মুছতে বললে মুছে দেওয়া হয়
+- "অতিথির লিংক" বানালে দাওয়াতের লেখা সার্ভারে থাকে (Name, Address: collected, App functionality)। অনুষ্ঠানের ৯০ দিন পরে নিজে মুছে যায়, আগেও মোছা যায়
 - ছবি আর অতিথির খাতা ফোনের বাইরে যায় না
 - বিজ্ঞাপন নেই, ট্র্যাকার নেই, আদান-প্রদান HTTPS-এ
 - Privacy policy: https://digital-invitation-card.pages.dev/privacy
