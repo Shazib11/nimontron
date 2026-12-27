@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/deep</item><item name="android:colorAccent">#d92070</item><item name="android:colorPrimary">#0d4a4d</item></style><color name="deep">#052527</color></resources>
