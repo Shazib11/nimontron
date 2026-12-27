@@ -13,7 +13,7 @@
 ## আগে যা বদলাবেন
 1. `web/config.js`: `WHATSAPP`, `PAY`, `PRICE`, `PIXEL_ID`, `SALT`
 2. `src/C.java`: একই তথ্য অ্যাপের জন্য। `SALT` দুই জায়গায় একই রাখুন
-3. সাইটের ঠিকানা ঠিক হলে `web/*.html` ফাইলে `YOUR-SITE` এর জায়গায় সেই ঠিকানা, আর `C.java` তে `SITE`
+3. সাইটের ঠিকানা: https://digital-invitation-card.pages.dev (`web/*.html` আর `src/C.java` এর `SITE` এ বসানো আছে)
 
 ## সাইট চালু (Cloudflare Pages)
 Workers & Pages > Create > Pages > Connect to Git > এই রিপো। Build command খালি, Build output directory: `web`
