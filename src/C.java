@@ -5,7 +5,6 @@ public class C {
   public static String SITE="https://digital-invitation-card.pages.dev";
   public static String WHATSAPP="";
   public static String PAY="";
-  public static String SALT="dic-2027-bodlan";
   public static int PVIDEO=499;
   public static int PCARTOON=999;
   public static int PCUSTOM=2499;

@@ -769,12 +769,10 @@ public class Art extends H {
   }
 
   // ---------- ফ্রি ভিডিওর ছাপ আর খোলার কোড ----------
-  /** নাম আর তারিখ থেকে ৬ অঙ্কের কোড। salt বদলালে সব কোড বদলে যায় */
-  static String code(D d,String salt){
-    String s=salt+"|"+d.a.trim()+"|"+(couple(d)?d.b.trim():"")+"|"+d.date; double h=7919;
-    for(int k=0;k<3;k++) for(int i=0;i<len(s);i++){ h=(h*131+s.codePointAt(i)+k*17)%2147483647.0; }
-    int v=(int)(h%900000.0)+100000; return ""+v;
-  }
+  /** যে নাম আর তারিখের জন্য কোড, সেটা */
+  static String orderKey(D d){ return d.a.trim()+"|"+(couple(d)?d.b.trim():"")+"|"+d.date; }
+  /** ok = "cartoon#..." বা "video#..."; কার্টুনের কোডে সব ডিজাইন খোলে */
+  static boolean paid(D d,String ok){ return ok.equals("cartoon#"+orderKey(d))||(!d.tpl.equals("cartoon")&&ok.equals("video#"+orderKey(d))); }
   static void mark(G g,String brand){ g.save(); g.font("body",34); String s=brand+" দিয়ে তৈরি"; double w=g.mw(s)+56; g.begin(); g.rr(540-w/2,1838,w,58,29); g.fi("#00000066"); g.tx(s,540,1878,1,"#ffffff"); g.restore(); }
 
   // ---------- লিংকে তথ্য ভরা ----------

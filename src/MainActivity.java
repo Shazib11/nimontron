@@ -10,7 +10,7 @@ import android.text.InputType;
 import android.view.*;
 import android.widget.*;
 import java.util.Calendar;
-/** পুরো অ্যাপ নিজে আঁকা নেটিভ পর্দা। কোনো WebView নেই, ইন্টারনেট অনুমতিও নেই */
+/** পুরো অ্যাপ নিজে আঁকা নেটিভ পর্দা। কোনো WebView নেই। ইন্টারনেট লাগে শুধু কোড মেলাতে */
 public class MainActivity extends Activity implements Host {
   S s=new S(); Screen v; SharedPreferences sp; Bitmap photo; AudioTrack track; int turn=0; volatile boolean working=false; Uri made;
   @Override protected void onCreate(Bundle b){
@@ -41,8 +41,13 @@ public class MainActivity extends Activity implements Host {
   public void open(String u){ try{ startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u))); }catch(Exception e){ toast("খোলার মতো অ্যাপ পাওয়া গেল না"); } }
   public void toast(String x){ Toast.makeText(this,x,Toast.LENGTH_LONG).show(); }
   public void keep(){ sp.edit().putString("d",Art.pack(s.d)).putString("g",s.guests).putString("c",s.code).apply(); }
+  public void check(String a,String b,String date,final String code){
+    final String key=a+"|"+b+"|"+date; final String js; try{ js=new org.json.JSONObject().put("a",a).put("b",b).put("date",date).put("code",code).toString(); }catch(Exception e){ return; } toast("কোড মেলানো হচ্ছে");
+    new Thread(){ public void run(){ String k="net"; java.net.HttpURLConnection c=null; try{ c=(java.net.HttpURLConnection)new java.net.URL(C.SITE+"/api/code").openConnection(); c.setConnectTimeout(12000); c.setReadTimeout(12000); c.setRequestMethod("POST"); c.setDoOutput(true); c.setRequestProperty("Content-Type","application/json; charset=utf-8"); java.io.OutputStream o=c.getOutputStream(); o.write(js.getBytes("UTF-8")); o.close();
+        if(c.getResponseCode()==200){ java.io.InputStream i=c.getInputStream(); java.io.ByteArrayOutputStream z=new java.io.ByteArrayOutputStream(); byte[] q=new byte[1024]; int n; while((n=i.read(q))>0&&z.size()<4096) z.write(q,0,n); i.close(); org.json.JSONObject r=new org.json.JSONObject(z.toString("UTF-8")); k=r.optBoolean("ok")?r.optString("kind"):""; } }catch(Exception e){ android.util.Log.w("DIC","code",e); }finally{ if(c!=null) c.disconnect(); }
+      final String kind=k; runOnUiThread(new Runnable(){ public void run(){ if(!isFinishing()){ App.checked(s,key,kind,MainActivity.this); v.wake(); } } }); } }.start(); }
   public void export(){
-    if(working) return; working=true; s.busy=0.01; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); final D d=Art.unpack(Art.pack(s.d)); final boolean clean=s.code.equals(Art.code(d,C.SALT)); v.wake();
+    if(working) return; working=true; s.busy=0.01; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); final D d=Art.unpack(Art.pack(s.d)); final boolean clean=Art.paid(d,s.code); v.wake();
     new Thread(){ public void run(){ Uri u=null; String bad=null; ContentResolver r=getContentResolver(); try{
         ContentValues c=new ContentValues(); c.put("_display_name","dawat-"+d.date+"-"+System.currentTimeMillis()/1000+".mp4"); c.put("mime_type","video/mp4"); c.put("relative_path","Movies/Digital Invitation Card"); c.put("is_pending",1); u=r.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,c);
         java.io.File tmp=new java.io.File(getCacheDir(),"v.mp4"); Mp4.make(d,photo,clean,tmp.getPath(),new Mp4.Tick(){ public void at(double k){ s.busy=Math.min(0.99,k); } });
