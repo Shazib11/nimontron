@@ -1,16 +1,23 @@
 /* প্রতিটা পাতা দেওয়ার আগে: অ্যাডমিনের সেটিংস, আজকের লেখা আর দর্শকের গোনা বসে। কিছু ভুল হলে সাধারণ পাতাটাই যায় */
-import { db, settings, dhaka, iso } from '../lib/db.js';
+import { db, settings, dhaka, iso, esc } from '../lib/db.js';
+import { tick, trend } from '../lib/fb.js';
+import { cards, latest } from '../lib/feed.js';
 import { today } from '../lib/today.js';
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export async function onRequest(c) {
   const { request, env, next } = c, u = new URL(request.url), p = u.pathname;
   const res = await next();
   if (request.method !== 'GET' || p.startsWith('/api/') || p.startsWith('/admin') || !/text\/html/.test(res.headers.get('content-type') || '') || res.status !== 200) return res;
   try {
-    const D = await db(env), s = await settings(D), en = p === '/en' || p.startsWith('/en/'), g = s.GSC; delete s.GSC;
-    if (D && !/bot|crawl|spider|slurp|preview|facebookexternalhit/i.test(request.headers.get('user-agent') || '')) c.waitUntil(D.prepare('INSERT INTO stats(day,path,n) VALUES(?,?,1) ON CONFLICT(day,path) DO UPDATE SET n=n+1').bind(iso(dhaka()), p.length > 60 ? '/other' : p).run().catch(() => {}));
+    const D = await db(env), s = await settings(D), en = p === '/en' || p.startsWith('/en/'), g = s.GSC, home = p === '/' || p === '/en/'; delete s.GSC;
+    if (/^\/(en\/news|khobor)-shell/.test(p)) return new Response('', { status: 404 });
+    const tr = await trend(D, s); if (tr) { s.TREND = tr.occ; if (tr.offer && !s.OFFER && !s.OFFER_EN) { s.OFFER = s.OFFER_EN = tr.offer; } }
+    if (D) c.waitUntil(tick(D, env).catch(e => console.error('tick', e)));
+    const posts = D && home && s.SW.posts ? await latest(D, 6) : [], revs = D && home && s.SW.review ? (await D.prepare('SELECT name,body,stars FROM reviews WHERE ok=1 ORDER BY at DESC LIMIT 9').all()).results : [];
+    if (D && !/bot|crawl|spider|slurp|preview|facebookexternalhit/i.test(request.headers.get('user-agent') || '')) c.waitUntil(D.prepare('INSERT INTO stats(day,path,n) VALUES(?,?,1) ON CONFLICT(day,path) DO UPDATE SET n=n+1').bind(iso(dhaka()), p.startsWith('/d/') ? '/d (অতিথির লিংক)' : p.length > 60 ? '/other' : p).run().catch(() => {}));
     let t; const T = async () => t ||= await today(D);
     const r = new HTMLRewriter()
+      .on('#posts', { element(e) { if (posts.length) e.removeAttribute('hidden'); } }).on('#feed6', { element(e) { if (posts.length) e.setInnerContent(cards(posts, en), { html: true }); } })
+      .on('#revs', { element(e) { if (revs.length) e.removeAttribute('hidden'); } }).on('#rvl', { element(e) { if (revs.length) e.setInnerContent(revs.map(x => `<figure><i aria-label="${x.stars}/5">${'★'.repeat(x.stars)}</i><blockquote>${esc(x.body)}</blockquote><figcaption>${esc(x.name)}</figcaption></figure>`).join(''), { html: true }); } })
       .on('head', { element(e) { if (g) e.append(`<meta name="google-site-verification" content="${esc(g)}">`, { html: true }); e.append('<script>window.SITE=' + JSON.stringify(s).replace(/</g, '\\u003c') + '</script>', { html: true }); } })
       .on('#offer', { element(e) { const m = en ? s.OFFER_EN : s.OFFER; if (m) { e.removeAttribute('hidden'); e.setInnerContent(m); } } })
       .on('[data-bd]', { async element(e) { const q = await T(); e.setInnerContent(en ? q.den : q.dbn); } })

@@ -31,19 +31,25 @@ public class Bank extends Art {
 "aqiqa#আল্লাহর রহমতে আমাদের কন্যা [নাম]-এর আকিকা [তারিখ] বাদ জোহর। আপনার দোয়াই ওর সবচেয়ে বড় উপহার।#By the mercy of Allah, the Aqiqah of our daughter [name] will be held after Zuhr on [date]. Your prayers are the greatest gift for her.",
 "bou#শহরের বন্ধু, গ্রামের আত্মীয়, অফিসের সহকর্মী, সবাইকে একসঙ্গে পাওয়ার দিন এটাই। [তারিখ] বউভাত, [জায়গা]।#Friends from the city, family from the village, colleagues from work: this is the day we get everyone together. Reception on [date], [venue].",
 "anniv#পঁচিশ বছর আগে যাঁরা আমাদের বিয়েতে ছিলেন, তাঁদের আবার একসঙ্গে দেখতে চাই। রজতজয়ন্তীর আয়োজন [তারিখ], [জায়গা]।#We want to see everyone who stood with us twenty-five years ago. Our silver jubilee is on [date], at [venue].",
-"wedding#ঘরোয়া আয়োজনে, কাছের মানুষদের নিয়ে আমাদের আকদ [তারিখ]। ছোট তালিকায় আপনার নামটা সবার আগে লিখেছি।#Our Akd will be a small gathering of close people on [date]. It is a short list, and your name was the first one on it."
+"wedding#ঘরোয়া আয়োজনে, কাছের মানুষদের নিয়ে আমাদের আকদ [তারিখ]। ছোট তালিকায় আপনার নামটা সবার আগে লিখেছি।#Our Akd will be a small gathering of close people on [date]. It is a short list, and your name was the first one on it.",
+"mehendi#হাতে মেহেদি, মুখে গান, উঠোনে আড্ডা। [তারিখ] সন্ধ্যায় [কনে]-এর মেহেদি রাতে তোমাকে চাই। হাত খালি রেখে এসো, মেহেদি আমরা পরিয়ে দেব।#Henna on our hands, songs in the air. Come to the Mehendi night of [bride] on the evening of [date]. Keep your hands free, the henna is on us.",
+"wedding#প্রজাপতির আশীর্বাদে [তারিখ], [সময়] আমাদের কন্যা [কনে] ও [বর]-এর শুভ বিবাহ। আপনি সবান্ধব ও সপরিবারে এসে নবদম্পতিকে আশীর্বাদ করবেন।#With the blessings of Prajapati, our daughter [bride] will marry [groom] on [date] at [time]. Please come with family and friends and bless the couple.",
+"eid#ঈদের দিন দুপুরে আমাদের বাসায় সবার দাওয়াত। সেমাই থাকবে, গল্প থাকবে, আর থাকবে আপনার জন্য একটা চেয়ার। সময়: [সময়]।#You are all invited to our home for Eid lunch. There will be shemai, stories, and a chair kept just for you. Time: [time].",
+"eid#ব্যস্ততায় অনেক দিন দেখা হয় না। এবার ঈদের পরের দিন, [তারিখ], পুরোনো সবাই মিলে বসি। আপনি এলে তবেই আড্ডা জমবে।#We have all been too busy to meet. This time, let us sit together the day after Eid, [date]. It will not be the same without you.",
+"event#অনেক দিনের পরিশ্রমের পর [প্রতিষ্ঠান] দরজা খুলছে [তারিখ], [সময়]। ফিতা কাটার মুহূর্তে আপনাকে পাশে চাই।#After a long journey, [business] opens its doors on [date] at [time]. We would love to have you beside us when the ribbon is cut.",
+"event#আমাদের নতুন শাখার উদ্বোধনে আপনাকে সাদর আমন্ত্রণ। তারিখ: [তারিখ], সময়: [সময়], ঠিকানা: [ঠিকানা]। চা-নাশতার আয়োজন থাকবে।#You are cordially invited to the opening of our new branch. Date: [date], time: [time], address: [address]. Tea and snacks will be served."
   };
   static String[] row(int i){ return ROWS[i].split("#"); }
   static int dayNo(int y,int m,int d){ return jdn(y,m,d)-jdn(2026,12,27); }
   static int pick(int n,int len){ int k=n%len; return k<0?k+len:k; }
   /** আজকের লেখা, নকশা, রং, নাম */
   static int todayRow(int y,int m,int d){ return pick(dayNo(y,m,d),ROWS.length); }
-  static String todayTpl(int y,int m,int d){ String[] q=new String[]{"kham","moyur","dorja","jamdani","nodi","rickshaw"}; return q[pick(dayNo(y,m,d),6)]; }
+  static String todayTpl(int y,int m,int d){ String[] q=new String[]{"kham","moyur","dorja","jamdani","nodi","rickshaw","mondop","chand"}; return q[pick(dayNo(y,m,d),8)]; }
   static int todayPal(int y,int m,int d){ return pick(dayNo(y,m,d)*3,4); }
   static String[] todayNames(int y,int m,int d,boolean en){
     String[] b=new String[]{"রাফি#নুসরাত","তানভীর#মিম","অর্ণব#তিথি","সাকিব#জারিন","ফাহিম#লামিয়া","দীপ্ত#প্রিয়া","ইমন#সাদিয়া","নাঈম#তাসনিম","রোহান#ঐশী","আবির#মেহজাবিন","জুনায়েদ#ফারিহা"};
     String[] e=new String[]{"Rafi#Nusrat","Tanvir#Mim","Arnab#Tithi","Sakib#Zarin","Fahim#Lamia","Dipto#Priya","Imon#Sadia","Nayeem#Tasnim","Rohan#Oishi","Abir#Mehzabin","Junaid#Fariha"};
     int k=pick(dayNo(y,m,d),11); return (en?e[k]:b[k]).split("#");
   }
-  static String occ(String k){ if(k.equals("holud")) return tr("গায়ে হলুদ"); if(k.equals("bou")) return tr("বউভাত"); if(k.equals("anniv")) return tr("বিবাহবার্ষিকী"); if(k.equals("birthday")) return tr("জন্মদিন"); if(k.equals("onno")) return tr("অন্নপ্রাশন"); if(k.equals("aqiqa")) return tr("আকিকা"); return tr("বিয়ে"); }
+  static String occ(String k){ if(k.equals("mehendi")) return tr("মেহেদি"); if(k.equals("eid")) return tr("ঈদের দাওয়াত"); if(k.equals("event")) return tr("উদ্বোধন বা অনুষ্ঠান"); if(k.equals("holud")) return tr("গায়ে হলুদ"); if(k.equals("bou")) return tr("বউভাত"); if(k.equals("anniv")) return tr("বিবাহবার্ষিকী"); if(k.equals("birthday")) return tr("জন্মদিন"); if(k.equals("onno")) return tr("অন্নপ্রাশন"); if(k.equals("aqiqa")) return tr("আকিকা"); return tr("বিয়ে"); }
 }

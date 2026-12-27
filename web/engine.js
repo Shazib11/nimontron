@@ -69,8 +69,9 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
     s=rep(s,"5","৫"); s=rep(s,"6","৬"); s=rep(s,"7","৭"); s=rep(s,"8","৮"); s=rep(s,"9","৯"); return s;
   }
   function L(d, b, e){ return d.lang.equals("en")?e:b; }
-  function couple(d){ return !(d.type.equals("birthday")||d.type.equals("onno")||d.type.equals("aqiqa")); }
+  function couple(d){ return !(d.type.equals("birthday")||d.type.equals("onno")||d.type.equals("aqiqa")||d.type.equals("eid")||d.type.equals("event")); }
   function heading(d){
+    if(d.type.equals("mehendi")) return L(d,"মেহেদি রাত","Mehendi Night"); if(d.type.equals("eid")) return L(d,"ঈদ মোবারক","Eid Mubarak"); if(d.type.equals("event")) return L(d,"শুভ উদ্বোধন","Grand Opening");
     if(d.type.equals("holud")) return L(d,"গায়ে হলুদ","Gaye Holud");
     if(d.type.equals("bou")) return L(d,"বউভাত","Reception");
     if(d.type.equals("birthday")) return L(d,"শুভ জন্মদিন","Happy Birthday");
@@ -80,6 +81,7 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
     return L(d,"শুভ বিবাহ","The Wedding of");
   }
   function sub(d){
+    if(d.type.equals("event")) return L(d,"আপনাকে সাদর আমন্ত্রণ","You are cordially invited"); if(d.type.equals("eid")) return L(d,"ঈদের আনন্দে আপনাকে চাই","Share the joy of Eid with us");
     if(couple(d)) return L(d,"আপনি সপরিবারে আমন্ত্রিত","You are warmly invited");
     return L(d,"আনন্দের দিনে আপনাকে চাই","Come celebrate with us");
   }
@@ -258,9 +260,10 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
   /** kind: bor kone dada dadi khoka khuki mama; মূল বিন্দু = থুতনির নিচ; দাঁড়ালে পা y≈395 */
   function person(g, kind, t, talk, d, pose, legs){
     let P=pal(d.pal); let sk=kind.equals("mama")?2:d.skin; let S=skinc(sk); let SD=skind(sk); let Y=P[3];
-    let f=kind.equals("kone")||kind.equals("dadi")||kind.equals("khuki"); let old=kind.equals("dada")||kind.equals("dadi"); let kid=kind.equals("khoka")||kind.equals("khuki");
+    let ma=kind.equals("ma"); let apa=kind.equals("apa"); let baba=kind.equals("baba"); let bon=kind.equals("bondhu"); let f=kind.equals("kone")||kind.equals("dadi")||kind.equals("khuki")||ma||apa; let old=kind.equals("dada")||kind.equals("dadi"); let kid=kind.equals("khoka")||kind.equals("khuki");
     let C=kind.equals("bor")?"#fbf1dc":(kind.equals("kone")?"#c9143f":(kind.equals("dada")?"#e9efe6":(kind.equals("dadi")?"#f2e9f5":(kind.equals("khoka")?P[5]:(kind.equals("khuki")?"#ff9ec0":"#f0a63a")))));
     let CD=kind.equals("bor")?"#dcc79c":(kind.equals("kone")?"#7f0a2a":(kind.equals("dada")?"#bccabf":(kind.equals("dadi")?"#cbb5d4":(kind.equals("khoka")?P[0]:(kind.equals("khuki")?"#d9628f":"#c4761a")))));
+    if(ma){ C=P[5]; CD=P[1]; } if(apa){ C="#f28a2e"; CD="#b0521a"; } if(baba){ C="#e6eef6"; CD="#aebfd0"; } if(bon){ C="#3a7de0"; CD="#1f4fa0"; }
     let br=Math.sin(t*2.2)*4; let ph=len(kind)*1.7;
     let nod=Math.sin(t*1.7+ph)*0.035+talk*0.03*Math.sin(t*7);
     // পেছনের ওড়না
@@ -273,7 +276,7 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
         for(let i=-2;i<=2;i++){ g.begin(); g.circ(i*52,268-Math.abs(i)*6,8); g.fi(Y); g.begin(); g.circ(i*62,318-Math.abs(i)*7,6); g.fi(Y); }
         for(let i=-1;i<=1;i++){ g.begin(); g.mv(i*30,170); g.qd(i*50,260,i*82,380); g.st(a2(CD,0.45),5); }
       } else {
-        let pc=kind.equals("mama")?"#3b6ea5":(kind.equals("khoka")?"#f6ead2":"#f7f0e0");
+        let pc=kind.equals("mama")||bon?"#3b6ea5":(kind.equals("khoka")?"#f6ead2":"#f7f0e0");
         g.begin(); g.rr(-66,250,56,120,18); g.rr(10,250,56,120,18); g.fi(pc);
         g.begin(); g.mv(-78,366); g.cb(-92,392,-30,396,-6,388); g.qd(-4,362,-20,360); g.close(); g.mv(78,366); g.cb(92,392,30,396,6,388); g.qd(4,362,20,360); g.close(); g.fi(kind.equals("bor")?Y:"#5a2f1a");
       }
@@ -293,7 +296,10 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
     }
     if(kind.equals("dada")||kind.equals("khoka")){ g.begin(); g.mv(0,8); g.ln(0,130); g.st(a2(CD,0.9),6); for(let i=0;i<3;i++){ g.begin(); g.circ(0,34+i*36,6); g.fi(kind.equals("dada")?"#8d9a8f":Y); } }
     if(kind.equals("mama")){ g.begin(); g.mv(-70,-8); g.cb(-90,50,-70,130,-54,170); g.ln(-22,166); g.cb(-40,100,-50,40,-34,-14); g.close(); g.fi("#d3263a"); g.begin(); g.mv(-64,40); g.ln(-44,36); g.mv(-66,80); g.ln(-40,76); g.mv(-60,120); g.ln(-32,114); g.st("#fff4e0",6); }
-    if(kind.equals("kone")||kind.equals("dadi")){
+    if(baba){ g.begin(); g.mv(-34,-12+br); g.cb(-80,0,-104,20,-108,60); g.ln(-120,262); g.ln(-12,268); g.ln(-6,110); g.close(); g.mv(34,-12+br); g.cb(80,0,104,20,108,60); g.ln(120,262); g.ln(12,268); g.ln(6,110); g.close(); g.fi("#26323c"); for(let i=0;i<4;i++){ g.begin(); g.circ(16,126+i*36,5); g.fi("#c9d3da"); } }
+    if(bon){ g.begin(); g.re(-104,96,208,30); g.fi("#ffffff"); g.begin(); g.re(-106,134,212,12); g.fi("#ffd34a"); }
+    if(apa){ g.begin(); g.mv(-78,0); g.cb(-60,70,-40,130,-62,250); g.ln(-24,250); g.cb(-6,130,-20,60,-40,-10); g.close(); g.fi(P[2]); g.begin(); g.mv(-40,-4); g.qd(0,44,40,-4); g.st(Y,8); }
+    if(kind.equals("kone")||kind.equals("dadi")||ma){
       g.begin(); g.mv(-94,40); g.cb(-30,30,60,90,92,170); g.ln(-86,170); g.close(); g.fi(a2(CD,0.55));
       g.begin(); g.mv(-96,36); g.cb(-30,26,62,86,94,166); g.st(Y,11);
       if(kind.equals("kone")){ g.begin(); g.mv(-46,-6); g.qd(0,66,46,-6); g.st(Y,12); g.begin(); g.mv(-34,-8); g.qd(0,34,34,-8); g.st("#fff0c8",6); g.begin(); g.circ(0,40,12); g.fi(Y); g.begin(); g.circ(0,40,6); g.fi(P[2]); for(let i=-2;i<=2;i++){ g.begin(); g.circ(i*17,28-Math.abs(i)*8+8,5); g.fi("#fff6da"); } }
@@ -314,6 +320,7 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
     else { g.begin(); g.el(0,-160,126,128); g.fi(hair); }
     g.begin(); g.el(-116,-128,20,28); g.el(116,-128,20,28); g.fi(S); g.begin(); g.el(-117,-126,10,16); g.el(117,-126,10,16); g.fi(SD);
     g.begin(); g.mv(0,-262); g.cb(-104,-262,-122,-180,-114,-116); g.cb(-106,-50,-54,-6,0,-6); g.cb(54,-6,106,-50,114,-116); g.cb(122,-180,104,-262,0,-262); g.close(); g.rad(-20,-170,190,S+","+S+","+SD); g.fg();
+    if(apa){ g.begin(); g.circ(70,-262,46); g.fi(hair); g.begin(); for(let i=0;i<5;i++) g.circ(96+Math.cos(i*TW/5)*15,-232+Math.sin(i*TW/5)*15,12); g.fi("#ffffff"); g.begin(); g.circ(96,-232,9); g.fi("#ffd34a"); }
     // চুল সামনে
     if(f){ g.begin(); g.mv(0,-276); g.cb(-116,-280,-140,-190,-120,-112); g.cb(-112,-170,-70,-214,0,-238); g.cb(70,-214,112,-170,120,-112); g.cb(140,-190,116,-280,0,-276); g.close(); g.fi(hair); g.begin(); g.mv(-20,-254); g.cb(-70,-236,-104,-190,-112,-150); g.mv(20,-254); g.cb(70,-236,104,-190,112,-150); g.st(hd,4);
       if(kind.equals("khuki")){ for(let i=-2;i<=2;i++){ g.begin(); g.el(i*34,-222,20,34); g.fi(hair); } } }
@@ -358,6 +365,9 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
       g.begin(); g.mv(-108,-96); g.cb(-104,-20,-70,56,0,62); g.cb(70,56,104,-20,108,-96); g.cb(84,-66,60,-66,38,-66); g.cb(34,-14,-34,-14,-38,-66); g.cb(-60,-66,-84,-66,-108,-96); g.close(); g.lin(0,-90,0,60,"#ffffff,#d9d6d0"); g.fg();
       g.begin(); g.mv(0,-70); g.cb(-16,-82,-44,-74,-54,-56); g.cb(-30,-52,-14,-54,0,-62); g.cb(14,-54,30,-52,54,-56); g.cb(44,-74,16,-82,0,-70); g.close(); g.fi("#f3f1ed");
     }
+    if(ma||apa){ for(let i=-1;i<=1;i=i+2){ g.begin(); g.circ(i*116,-90,9); g.fi(Y); g.begin(); g.circ(i*116,-68,6); g.fi(P[2]); } }
+    if(baba){ g.begin(); g.mv(0,-70); g.cb(-14,-82,-40,-76,-50,-58); g.cb(-28,-56,-12,-56,0,-62); g.cb(12,-56,28,-56,50,-58); g.cb(40,-76,14,-82,0,-70); g.close(); g.fi("#2a1a16"); }
+    if(bon){ for(let i=-1;i<=1;i=i+2){ g.begin(); g.rr(i*50-40,-154,80,56,22); g.lin(0,-154,0,-98,"#1a2030,#3f5a80"); g.fg(); g.begin(); g.mv(i*50-20,-142); g.ln(i*50+2,-142); g.st("#ffffff88",5); } g.begin(); g.mv(-12,-134); g.qd(0,-142,12,-134); g.st("#1a2030",8); }
     if(old){ g.begin(); g.circ(-48,-122,39); g.circ(48,-122,39); g.st("#5b4030",6); g.begin(); g.mv(-10,-126); g.qd(0,-134,10,-126); g.st("#5b4030",6); }
     if(kind.equals("mama")){ g.begin(); g.mv(-24,-64); g.qd(0,-78,24,-64); g.st("#20120e",11); g.begin(); g.mv(-124,-206); g.cb(-60,-246,60,-246,124,-206); g.st("#d3263a",26); g.begin(); g.mv(-124,-206); g.cb(-60,-246,60,-246,124,-206); g.st("#fff4e0",5); }
     g.restore();
@@ -755,10 +765,108 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
     g.save(); g.tr(540,770); g.sc(0.88,0.88); g.tr(-540,-790); info(g,t,d,790,640,P[1],a2(P[0],0.95),P[2],P[0],P[2],5.0); g.restore();
   }
 
+  // ---------- ৯. মেহেদি রাত ----------
+  /** হাতের তালু; p = মেহেদি কতটা আঁকা হয়েছে */
+  function palm(g, d, p, gold){
+    let S=skinc(d.skin); let SD=skind(d.skin); let M="#7d2410"; let fl=[205,250,238,180];
+    g.begin(); g.rr(-78,60,156,560,46); g.lin(-78,0,78,0,S+","+S+","+SD); g.fg();
+    g.save(); g.tr(92,46); g.rot(0.72); g.begin(); g.rr(-30,-186,60,240,30); g.lin(-30,0,30,0,S+","+SD); g.fg(); g.restore();
+    for(let i=0;i<4;i++){ g.save(); g.tr(-81+i*54,-78); g.rot((i-1.5)*0.075); g.begin(); g.rr(-25,-fl[i],50,fl[i]+90,25); g.lin(-25,0,25,0,S+","+S+","+SD); g.fg(); g.restore(); }
+    g.begin(); g.rr(-112,-120,224,262,86); g.lin(-112,0,112,0,S+","+S+","+SD); g.fg();
+    for(let i=0;i<3;i++){ g.begin(); g.mv(-54+i*54,-84); g.ln(-54+i*54,-120); g.st(a2(SD,0.9),4); }
+    mandala(g,0,8,98,p,M,1); g.begin(); g.circ(0,8,16*c1(p*2)); g.fi(M);
+    for(let i=0;i<4;i++){ let q=c1(p*2.2-0.5-i*0.16); if(q>0){ g.save(); g.tr(-81+i*54,-78); g.rot((i-1.5)*0.075); g.al(q); g.begin(); g.rr(-24,-fl[i]+1,48,58,24); g.fi(M); g.begin(); g.re(-24,-fl[i]+40,48,9); g.re(-24,-fl[i]+66,48,6); g.fi(M); for(let k=0;k<3;k++){ g.begin(); g.mv(0,-fl[i]+84+k*28); g.ln(12,-fl[i]+96+k*28); g.ln(0,-fl[i]+108+k*28); g.ln(-12,-fl[i]+96+k*28); g.close(); g.fi(M); } g.restore(); } }
+    let w=c1(p*2.2-1); if(w>0){ g.save(); g.al(w); g.begin(); g.re(-78,176,156,12); g.re(-78,300,156,12); g.fi(M); for(let i=0;i<4;i++) kolka(g,-57+i*38,244,0.5,i%2==0?0.2:-0.2,M,S); for(let i=0;i<7;i++){ g.begin(); g.circ(-66+i*22,328,6); g.fi(M); } for(let i=0;i<2;i++){ g.begin(); g.rr(-88,372+i*44,176,30,15); goldp(g,-88,0,88,0); g.fg(); for(let k=0;k<6;k++){ g.begin(); g.circ(-66+k*26,387+i*44,6); g.fi(i==0?"#c4143f":"#1c7c6c"); } } g.restore(); }
+  }
+  function mehedi(g, t, d, P){
+    if(g.lay("mhd"+P[0],1080,1920)){ g.rad(540,800,1300,"#8a9a2c,#4b661c,#1f3310"); g.begin(); g.re(0,0,1080,1920); g.fg(); for(let j=0;j<12;j++) for(let i=0;i<7;i++){ g.save(); g.tr(i*180+(j%2)*90,j*170+20); g.al(0.16); g.sc(0.4,0.4); ring(g,8,14,96,26,"#f6d56a","",0,1); g.restore(); } g.rad(540,800,1250,"#00000000,#00000000,#0d1a06cc"); g.begin(); g.re(0,0,1080,1920); g.fg(); }
+    g.end("mhd"+P[0],1080,1920); dust(g,t,26);
+    for(let i=0;i<7;i++) mala(g,60+i*160,0,i%2==0?300:190,24,t,i*0.8,i%2); toran(g,0,1080,10,40,26,t,0);
+    let inn=out(seg(t,0,1.1)); let dn=ease(seg(t,3.6,4.8)); let p=seg(t,0.8,3.6);
+    for(let k=-1;k<=1;k=k+2){ g.save(); g.tr(mix(540+k*210,540+k*395,dn),mix(1180,1640,dn)+(1-inn)*900+Math.sin(t*1.3+k)*8); g.rot(k*mix(0.06,-0.20,dn)); g.sc(-k*mix(1.38,1.12,dn),mix(1.38,1.12,dn)); palm(g,d,p,P[3]); g.restore(); }
+    let v=vis(t,0.4,3.8,0.5); if(v>0){ g.save(); g.al(v); nameText(g,heading(d),540,540,150,940,"#fff6da","#f6d56a"); fit(g,sub(d),"body",46,900,540,622,"#fdf4d8"); g.restore(); }
+    let o=back(seg(t,3.9,4.9)); if(o>0){ g.save(); g.tr(540,790); g.sc(o,o); g.tr(-540,-790); g.begin(); g.rr(148,352,784,1000,392); g.fi("#00000044"); g.begin(); g.rr(150,336,780,1000,390); g.lin(0,336,0,1336,"#fffdf2,#fbf0cf"); g.fg(); goldp(g,150,336,930,1336); g.sg(12); g.begin(); g.rr(176,362,728,948,364); g.st("#7d241066",3); mandala(g,540,836,350,seg(t,4.4,6.4),"#c98a2e",0.18); g.restore();
+      g.save(); g.tr(540,836); g.sc(0.84,0.84); g.tr(-540,-836); info(g,t,d,836,700,"#3a2208","#6a4418","#b5341a","#5c1608","#8a6a10",4.7); g.restore(); }
+    petals(g,t,12,"#ffb52e","#ff7a2e",0.8);
+  }
+
+  // ---------- ১০. ছাদনাতলা ----------
+  function projapoti(g, x, y, s, t, a){
+    let f=0.35+0.65*Math.abs(Math.sin(t*5)); g.save(); g.tr(x,y); g.rot(a); g.sc(s,s);
+    for(let k=-1;k<=1;k=k+2){ g.save(); g.sc(k*f,1); g.begin(); g.mv(4,-6); g.cb(40,-120,170,-130,150,-40); g.cb(140,6,60,14,4,4); g.close(); g.lin(0,-100,150,0,"#ffcf4a,#ff7a2e,#d3263a"); g.fg(); g.st("#7a1020",5); g.begin(); g.mv(4,4); g.cb(60,10,120,40,96,92); g.cb(70,130,20,80,4,14); g.close(); g.lin(0,0,90,100,"#ffe9a0,#ef5d8f"); g.fg(); g.st("#7a1020",5); g.begin(); g.circ(104,-66,17); g.fi("#ffffff"); g.begin(); g.circ(104,-66,9); g.fi("#7a1020"); g.begin(); g.circ(62,62,12); g.fi("#ffffff"); g.restore(); }
+    g.begin(); g.el(0,6,9,48); g.fi("#4a1420"); g.begin(); g.mv(-2,-38); g.qd(-14,-74,-34,-84); g.mv(2,-38); g.qd(14,-74,34,-84); g.st("#4a1420",4); g.begin(); g.circ(-34,-84,5); g.circ(34,-84,5); g.fi("#4a1420"); g.restore();
+  }
+  function kolosh(g, x, y, s){
+    g.save(); g.tr(x,y); g.sc(s,s); for(let i=0;i<5;i++){ g.save(); g.tr(0,-150); g.rot((i-2)*0.55); petal(g,0,130,30); g.lin(0,0,0,-130,"#1c6b3a,#5fb04c"); g.fg(); g.restore(); }
+    g.begin(); g.circ(0,-178,46); g.lin(0,-224,0,-132,"#8fbf4a,#3f7a2c"); g.fg(); g.begin(); g.mv(-9,-222); g.ln(0,-250); g.ln(9,-222); g.fi("#6b4a24"); g.begin(); g.circ(0,-176,11); g.fi("#d3263a");
+    g.begin(); g.mv(-56,-142); g.ln(56,-142); g.cb(46,-120,120,-100,112,-40); g.cb(106,20,50,30,0,30); g.cb(-50,30,-106,20,-112,-40); g.cb(-120,-100,-46,-120,-56,-142); g.close(); g.lin(-112,0,112,0,"#a8622a,#f3bf6a,#a8622a"); g.fg(); g.begin(); g.rr(-66,-152,132,18,9); g.fi("#f6d08a");
+    g.begin(); g.mv(0,-96); g.ln(0,-22); g.mv(-34,-62); g.ln(34,-62); g.st("#d3263a",9); for(let i=0;i<9;i++){ g.begin(); g.circ(-80+i*20,2-Math.abs(i-4)*3,5); g.fi("#fff6e2"); } g.restore();
+  }
+  function agni(g, x, y, s, t){
+    g.save(); g.tr(x,y); g.sc(s,s); g.add(true); g.rad(0,-90,330,"#ffb84a88,#ff7a2030,#ff7a2000"); g.begin(); g.circ(0,-90,330); g.fg(); g.add(false);
+    for(let i=0;i<7;i++){ let h=150+rnd(i)*120+Math.sin(t*(7+i)+i*2)*34; let u=(i-3)*30; let sw=Math.sin(t*5+i)*16; g.begin(); g.mv(u-32,0); g.cb(u-42,-h*0.4,u-6+sw,-h*0.6,u+sw,-h); g.cb(u+12+sw,-h*0.6,u+42,-h*0.4,u+32,0); g.close(); g.lin(0,0,0,-h,i%2==0?"#fff0a8,#ffb02e,#ff5a1f00":"#ffd35a,#ff7a1f,#e0301f00"); g.fg(); }
+    g.begin(); g.mv(-150,-8); g.ln(150,-8); g.ln(120,74); g.ln(-120,74); g.close(); g.lin(0,-8,0,74,"#c4552e,#7a2a18"); g.fg(); g.begin(); g.rr(-166,-20,332,24,8); g.fi("#e08a4a"); for(let i=0;i<7;i++){ g.begin(); g.mv(-108+i*36,18); g.ln(-94+i*36,36); g.ln(-108+i*36,54); g.ln(-122+i*36,36); g.close(); g.fi("#fff2dc"); }
+    for(let i=0;i<12;i++){ let q=(t*0.5+rnd(i))%1; g.begin(); g.circ((rnd(i+9)-0.5)*170+Math.sin(t*3+i)*20,-120-q*420,4*(1-q)+1); g.fi(a2("#ffd36a",1-q)); } g.restore();
+  }
+  function mondop(g, t, d, P){
+    if(g.lay("mnd"+P[0],1080,1920)){ g.rad(540,900,1350,"#b3243f,#7d1128,#3f0615"); g.begin(); g.re(0,0,1080,1920); g.fg(); for(let j=0;j<11;j++) for(let i=0;i<7;i++){ g.save(); g.tr(i*180+(j%2)*90,j*170+300); g.al(0.13); buti(g,0.7,"#f0cf8e","#ffffff"); g.restore(); }
+      g.begin(); g.re(0,1640,1080,280); g.lin(0,1640,0,1920,"#8a2a1c,#4a120c"); g.fg(); g.save(); g.tr(540,1800); g.sc(1,0.26); ring(g,18,170,500,52,"#fff6e2dd","",0,1); ring(g,10,30,160,34,"#ffe0b8","",0,1); g.begin(); g.circ(0,0,520); g.st("#fff6e2",9); g.restore();
+      for(let k=0;k<2;k++){ g.save(); if(k==1){ g.tr(1080,0); g.sc(-1,1); } g.begin(); g.re(26,230,86,1470); g.lin(26,0,112,0,"#d8c98a,#fff6d8,#b99f58"); g.fg(); for(let i=0;i<16;i++){ g.begin(); g.mv(26,260+i*92); g.ln(112,300+i*92); g.st("#c4143f",14); g.begin(); g.mv(26,290+i*92); g.ln(112,330+i*92); g.st("#f6d08a",4); } g.begin(); g.rr(6,1670,126,60,12); g.fi("#f0cf8e");
+        for(let i=0;i<4;i++){ g.save(); g.tr(124,420); g.rot(0.35+i*0.42); petal(g,10,330-i*24,46); g.lin(0,0,0,-330,"#1f6b34,#7cc05a"); g.fg(); g.restore(); } g.restore(); }
+      g.begin(); g.mv(0,0); g.ln(1080,0); g.ln(1080,210); for(let i=0;i<6;i++) g.qd(1080-i*180-90,340,1080-(i+1)*180,210); g.close(); g.lin(0,0,0,300,"#d3263a,#8d0c2f"); g.fg(); goldp(g,0,0,1080,300); g.sg(12); for(let i=0;i<6;i++) rosette(g,90+i*180,170,44,"#f0cf8e","#fff6e2"); }
+    g.end("mnd"+P[0],1080,1920);
+    for(let i=0;i<7;i++) mala(g,i*180,196,i%2==0?250:150,22,t,i,0); mala(g,70,300,900,26,t,2,0); mala(g,1010,300,900,26,t,3,0);
+    let o=back(seg(t,2.3,3.3)); if(o>0){ g.save(); g.tr(540,1420); g.sc(o,o); g.tr(-540,-1420); if(g.lay("mpan"+P[0],1080,1920)){ arch(g,540,1440,704,1010,9); g.fi("#00000055"); arch(g,540,1424,690,1000,9); g.lin(0,420,0,1424,"#fffdf6,#fff1dc"); g.fg(); goldp(g,190,420,890,1424); g.sg(14); arch(g,540,1402,640,944,9); g.st("#c4143f88",4); } g.end("mpan"+P[0],1080,1920); mandala(g,540,950,300,seg(t,3,5),"#c4143f",0.12); g.restore(); }
+    kolosh(g,196,1770,0.92); kolosh(g,884,1770,0.92); agni(g,540,1716,0.92,t); for(let i=0;i<2;i++) diya(g,350+i*380,1822,1,t,i*2);
+    let v=vis(t,0.3,2.6,0.5); if(v>0){ g.save(); g.al(v); nameText(g,heading(d),540,800,176,900,"#ffffff","#f6d08a"); fit(g,sub(d),"body",46,880,540,890,"#fff1dc"); g.restore(); }
+    let q=ease(seg(t,0.3,3.0)); projapoti(g,mix(-120,540,q)+Math.sin(t*2.1)*(1-q)*170,mix(1500,470,q)+Math.cos(t*2.7)*(1-q)*120,mix(1.5,0.86,q),q<1?t*1.7:t*0.5,Math.sin(t*2)*0.15*(1.2-q));
+    if(o>0){ g.save(); g.tr(540,960); g.sc(0.86,0.86); g.tr(-540,-960); info(g,t,d,985,640,"#4a0f1c","#7a3a3a","#c4143f","#7d1128","#b0641c",4.0); g.restore(); }
+    petals(g,t,14,"#ff4f6f","#ffd36a",0.8);
+  }
+
+  // ---------- ১১. চাঁদের রাত ----------
+  function dome(g, x, y, w, h, c, gold){ g.begin(); g.mv(x-w/2,y); g.cb(x-w*0.72,y-h*0.55,x-w*0.16,y-h*0.72,x,y-h); g.cb(x+w*0.16,y-h*0.72,x+w*0.72,y-h*0.55,x+w/2,y); g.close(); g.fi(c); g.begin(); g.mv(x,y-h+4); g.ln(x,y-h-34); g.st(gold,5); g.begin(); g.circ(x,y-h-46,13); g.fi(gold); }
+  function chand(g, t, d, P){
+    if(g.lay("cnd"+P[0],1080,1920)){ g.begin(); g.re(0,0,1080,1920); g.lin(0,0,0,1920,P[1]+","+P[0]+","+P[5]+",#f3c98a"); g.fg(); for(let i=0;i<150;i++){ g.begin(); g.circ(rnd(i)*1080,rnd(i+300)*1300,1+rnd(i+5)*2.6); g.fi(a2("#fff7d8",0.25+rnd(i+8)*0.6)); } } g.end("cnd"+P[0],1080,1920);
+    for(let i=0;i<9;i++){ let tw=Math.abs(Math.sin(t*1.3+i*1.9)); let x=90+rnd(i+31)*900; let y=80+rnd(i+77)*900; g.save(); g.tr(x,y); g.rot(PI/4); g.sc(tw,tw); for(let k=0;k<4;k++){ g.rot(PI/2); petal(g,0,34,7); g.fi("#fff3c0"); } g.restore(); }
+    let r=ease(seg(t,0.2,2.6)); let top=ease(seg(t,3.6,4.8)); let my=mix(1500,mix(720,330,top),r); let R=mix(330,190,top); g.save(); g.add(true); g.rad(540,my,R*2.3,"#ffeeb077,#ffd87a22,#ffd87a00"); g.begin(); g.circ(540,my,R*2.3); g.fg(); g.add(false); g.restore();
+    g.save(); g.tr(540,my); g.rot(-0.55+Math.sin(t*0.7)*0.04); g.begin(); g.mv(Math.cos(0.75)*R,Math.sin(0.75)*R); g.ar(0,0,R,0.75,TW-0.75); g.cb(-R*0.80,-R*0.80,-R*0.80,R*0.80,Math.cos(0.75)*R,Math.sin(0.75)*R); g.close(); g.lin(-R,-R,R,R,"#fffbe6,#ffe9a0,#e9b95a"); g.fg(); g.restore();
+    let u=out(seg(t,0,1.4)); g.save(); g.tr(0,(1-u)*500);
+    if(g.lay("msj"+P[0],1080,1920)){ let c=P[1]; for(let k=0;k<2;k++){ let x=k==0?96:984; g.begin(); g.re(x-30,1230,60,700); g.fi(c); g.begin(); g.rr(x-46,1330,92,24,8); g.rr(x-42,1520,84,20,8); g.fi(P[3]); dome(g,x,1232,78,110,c,P[3]); } dome(g,540,1594,430,350,c,P[3]); dome(g,270,1600,220,180,c,P[3]); dome(g,810,1600,220,180,c,P[3]); g.begin(); g.re(130,1590,820,340); g.fi(c); g.begin(); g.re(130,1590,820,10); g.fi(P[3]);
+      for(let i=0;i<5;i++){ let w=i==2?170:104; let h=i==2?270:180; arch(g,220+i*160,1890,w,h,7); g.lin(0,1890-h,0,1890,"#ffe9a8,#ffb35a"); g.fg(); g.st(P[3],5); } g.begin(); g.re(0,1886,1080,40); g.fi(c); } g.end("msj"+P[0],1080,1920); g.restore();
+    for(let i=0;i<4;i++) lantern(g,i<2?90+i*150:990-(i-2)*150,0,i%2==0?330:170,0.86,t,i*1.4,P[2],P[3]); dust(g,t,30);
+    let v=vis(t,1.4,3.9,0.5); if(v>0){ g.save(); g.al(v); nameText(g,heading(d),540,1180,150,940,"#ffffff","#ffe9a0"); fit(g,sub(d),"body",46,900,540,1262,"#fff3d6"); g.restore(); }
+    info(g,t,d,930,860,"#ffffff",a2("#fff3d6",0.95),"#ffffff","#ffe9a0","#ffd36a",4.6);
+  }
+
+  // ---------- ১২. ফিতা কাটা ----------
+  function kechi(g, x, y, s, op){
+    g.save(); g.tr(x,y); g.sc(s,s); for(let k=-1;k<=1;k=k+2){ g.save(); g.rot(k*op); g.begin(); g.mv(-14,0); g.ln(-4,-230); g.qd(6,-252,12,-226); g.ln(14,0); g.close(); g.lin(-14,0,14,0,"#ffffff,#a8b8c4"); g.fg(); g.begin(); g.mv(0,0); g.ln(k*-26,110); g.st("#d9b45a",20); g.begin(); g.el(k*-44,164,42,58); g.st("#d9b45a",20); g.restore(); } g.begin(); g.circ(0,0,13); g.fi("#8a6428"); g.restore();
+  }
+  function fita(g, t, d, P){
+    let cut=seg(t,2.5,2.8); let op=ease(seg(t,3.0,4.6)); let full=ease(seg(t,3.7,4.9));
+    g.begin(); g.re(0,0,1080,1920); g.lin(0,0,0,1920,"#fffdf6,"+P[4]+",#ffe2b0"); g.fg(); g.save(); g.tr(540,820); g.rot(t*0.05); for(let i=0;i<18;i++){ g.begin(); g.mv(0,0); g.ln(Math.cos(i*TW/18)*1500,Math.sin(i*TW/18)*1500); g.ln(Math.cos((i+0.5)*TW/18)*1500,Math.sin((i+0.5)*TW/18)*1500); g.close(); g.fi(a2(P[3],0.2*op)); } g.restore();
+    info(g,t,d,930,800,P[1],a2(P[0],0.95),P[2],P[0],P[2],4.6);
+    // পর্দা
+    if(op<1) for(let k=0;k<2;k++){ g.save(); if(k==1){ g.tr(1080,0); g.sc(-1,1); } let w=mix(552,70,op); for(let i=0;i<8;i++){ let x=i*w/8; g.begin(); g.mv(x,300); g.ln(x+w/8+1,300); g.qd(x+w/8+Math.sin(t*2+i)*4,1000,x+w/8+1,1760); g.ln(x,1760); g.close(); g.lin(x,0,x+w/8,0,"#7a1034,"+P[2]+",#8f1048"); g.fg(); } g.restore(); }
+    else for(let k=0;k<2;k++){ g.begin(); g.re(k==0?0:1010,300,70,1460); g.lin(k==0?0:1010,0,k==0?70:1080,0,"#7a1034,"+P[2]+",#8f1048"); g.fg(); }
+    // দোকানের ছাউনি আর নাম
+    g.begin(); g.re(0,0,1080,250); g.lin(0,0,0,250,P[1]+","+P[0]); g.fg(); for(let i=0;i<9;i++){ g.begin(); g.mv(i*120,230); g.ln(i*120+120,230); g.ln(i*120+120,320); g.qd(i*120+60,390,i*120,320); g.close(); g.fi(i%2==0?P[2]:"#ffffff"); } g.begin(); g.rr(120,56,840,140,26); g.fi(P[4]); goldp(g,120,56,960,196); g.sg(8); fit(g,names(d),"name",84,780,540,152,P[2]); for(let i=0;i<13;i++){ let b=0.4+0.6*Math.abs(Math.sin(t*4+i*0.9)); g.begin(); g.circ(60+i*80,28,9); g.fi(a2("#ffd34a",b)); }
+    g.begin(); g.re(0,1756,1080,164); g.lin(0,1756,0,1920,P[5]+","+P[1]); g.fg(); g.begin(); g.re(0,1756,1080,10); g.fi(P[3]);
+    let bc=[P[2],"#ffb52e",P[5],"#ffffff","#ff7a59"]; for(let i=0;i<10;i++) balloon(g,(i%2==0?40:1040)+(rnd(i)-0.5)*120,1560-(i-i%2)/2*150+Math.sin(t*1.1+i)*12,0.62+rnd(i+3)*0.25,bc[i%5],t,i);
+    // ফিতা
+    let fall=ease(seg(t,2.7,3.7)); if(fall<1){ g.save(); g.al(1-fall*fall); for(let k=-1;k<=1;k=k+2){ g.save(); g.tr(540+k*560,1080); g.rot(-k*fall*1.1); g.begin(); g.mv(0,-34); g.qd(-k*280,-34+20*(1-cut)+Math.sin(t*3)*5,-k*560,-34); g.ln(-k*(cut>0?536:560),34); g.qd(-k*280,34+20*(1-cut)+Math.sin(t*3)*5,0,34); g.close(); g.lin(0,-34,0,34,"#ff5f7f,#c4143f,#8d0c2f"); g.fg(); g.restore(); }
+      if(cut<=0) for(let k=-1;k<=1;k=k+2){ g.save(); g.tr(540,1080); g.sc(k,1); g.begin(); g.mv(0,0); g.cb(60,-150,230,-120,190,-10); g.cb(170,50,60,30,0,0); g.lin(0,-100,200,20,"#ff7a95,#c4143f"); g.fg(); g.begin(); g.mv(6,10); g.qd(70,120,60,230); g.ln(100,200); g.ln(120,240); g.qd(120,110,30,6); g.close(); g.fi("#b01038"); g.begin(); g.circ(0,0,34); g.fi("#ff5f7f"); g.restore(); } g.restore(); }
+    let kin=out(seg(t,1.0,2.1))*(1-ease(seg(t,3.0,3.7))); if(kin>0) kechi(g,540,1300+(1-kin)*900,1.25,t<2.1?0.36+0.08*Math.sin(t*8):mix(0.36,0.02,cut));
+    let v=vis(t,0.3,2.5,0.4); if(v>0){ g.save(); g.al(v); nameText(g,heading(d),540,640,170,900,"#ffffff",P[3]); fit(g,sub(d),"body",46,860,540,730,"#ffffff"); g.restore(); }
+    if(t>2.7) confetti(g,t,54,P);
+  }
+
   // ---------- ৬. কার্টুন গল্প ----------
   function script(d){
     let s=d.lines; if(len(s)==0) s=autoLines(d); return s.split("\n");
   }
+  function cast(){ return ["bor","kone","bor+kone","baba","ma","dada","dadi","bondhu","apa","khoka","khuki","mama"]; }
   function autoLines(d){
     let n=names(d); let when=day(d)+", "+dnum(d)+" "+month(d); let en=d.lang.equals("en");
     if(!couple(d)) return en?
@@ -769,11 +877,11 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
       :"bor:এই যে, শুনছেন? আমি "+d.a+"। একটা সুখবর আছে!\nkone:আমি "+d.b+"। হ্যাঁ, আমাদের "+fest(d)+"!\ndada:নাতির বিয়ে বলে কথা! আমি তো নাচের প্র্যাকটিস শুরু করে দিয়েছি!\nbor:তারিখটা লিখে রাখুন: "+when+", "+clock(d)+"\nkone:জায়গা: "+d.venue+", "+d.area+"\ndadi:পেট খালি রেখে আসবেন, কাচ্চিটা কিন্তু স্পেশাল!\nbor+kone:আপনি না এলে কিন্তু খুব রাগ করব!";
   }
   function whoName(k){
-    if(k.equals("bor")) return tr("বর"); if(k.equals("kone")) return tr("কনে"); if(k.equals("dada")) return tr("দাদু"); if(k.equals("dadi")) return tr("দাদি"); if(k.equals("khoka")) return tr("খোকা"); if(k.equals("khuki")) return tr("খুকি"); if(k.equals("bor+kone")) return tr("বর ও কনে"); return tr("মামা");
+    if(k.equals("bor")) return tr("বর"); if(k.equals("kone")) return tr("কনে"); if(k.equals("dada")) return tr("দাদু"); if(k.equals("dadi")) return tr("দাদি"); if(k.equals("khoka")) return tr("খোকা"); if(k.equals("khuki")) return tr("খুকি"); if(k.equals("bor+kone")) return tr("বর ও কনে"); if(k.equals("baba")) return tr("বাবা"); if(k.equals("ma")) return tr("মা"); if(k.equals("bondhu")) return tr("বন্ধু"); if(k.equals("apa")) return tr("আপা"); return tr("মামা");
   }
   /** রাফি -> রাফির, নুসরাত -> নুসরাতের */
   function poss(n){ n=n.trim(); if(len(n)==0) return n; let z=n.substring(len(n)-1); if("ািীুূৃেৈোৌ".indexOf(z)>=0) return n+"র"; return n+"ের"; }
-  function fest(d){ if(d.type.equals("wedding")) return "বিয়ে"; if(d.type.equals("birthday")) return "জন্মদিন"; return heading(d); }
+  function fest(d){ if(d.type.equals("wedding")) return "বিয়ে"; if(d.type.equals("birthday")) return "জন্মদিন"; if(d.type.equals("eid")) return "ঈদের দাওয়াত"; return heading(d); }
   function dur(d){ return d.tpl.equals("cartoon")?script(d).length*SAY+4.0:DUR; }
   function tree(g, x, y, s, t, ph){
     g.save(); g.tr(x,y); g.sc(s,s); g.begin(); g.mv(-24,0); g.cb(-12,-120,-20,-200,0,-260); g.cb(16,-200,14,-120,28,0); g.close(); g.fi("#6b3f24"); g.rot(Math.sin(t*0.9+ph)*0.015);
@@ -804,8 +912,17 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
         g.begin(); g.re(0,0,1080,1920); g.lin(0,0,0,1200,"#5b3a86,#e8637a,#ffb36b"); g.fg(); g.begin(); g.circ(540,1060,150); g.fi("#ffe9a8"); g.begin(); g.mv(0,1180); for(let i=0;i<=14;i++) g.qd(i*80-40,1180-60-rnd(i)*110,i*80,1180-30-rnd(i+4)*30); g.ln(1120,1200); g.ln(0,1200); g.close(); g.fi("#4a2450"); g.begin(); g.re(0,1180,1080,260); g.lin(0,1180,0,1440,"#ff9f6b,#a9486f"); g.fg(); for(let i=0;i<14;i++){ g.begin(); g.rr(540-150+rnd(i)*60,1190+i*17,240-rnd(i+4)*120,6,3); g.fi("#ffeebb99"); }
         for(let i=0;i<4;i++){ g.begin(); g.re(0,1420+i*130,1080,140); g.fi(i%2==0?"#d98a5a":"#c4734a"); g.begin(); g.re(0,1420+i*130,1080,14); g.fi("#f3b483"); }
       }
+      if(k==4){ // হলুদের মঞ্চ
+        g.begin(); g.re(0,0,1080,1920); g.lin(0,0,0,1340,"#ffd45a,#ffb02e,#ff8f3a"); g.fg(); for(let i=0;i<14;i++){ g.begin(); g.re(i*78,0,39,1340); g.fi("#ffffff1c"); }
+        arch(g,540,1340,860,1130,11); g.fi("#fff6dc"); arch(g,540,1340,860,1130,11); g.st("#d3563a",14); g.save(); g.tr(540,860); g.sc(0.8,0.8); mandala(g,0,0,430,1,"#ff8f3a",0.6); g.restore(); g.begin(); g.re(0,1330,1080,590); g.lin(0,1330,0,1920,"#4b8a3a,#2c5c26"); g.fg(); g.begin(); g.el(540,1650,500,140); g.fi("#ffd45a"); g.begin(); g.el(540,1650,460,122); g.st("#d3563a",9); for(let i=0;i<2;i++) kolosh(g,120+i*840,1500,0.8); }
+      if(k==5){ // মেলা
+        g.begin(); g.re(0,0,1080,1920); g.lin(0,0,0,1300,"#2a2f7a,#8a4a9a,#ff9f7a"); g.fg(); for(let i=0;i<60;i++){ g.begin(); g.circ(rnd(i)*1080,rnd(i+90)*700,1+rnd(i+4)*2); g.fi("#ffffffaa"); }
+        for(let i=0;i<4;i++){ let x=i*290-40; g.begin(); g.re(x+20,1110,220,240); g.fi("#fff1dc"); g.begin(); g.mv(x-10,1120); g.ln(x+130,960); g.ln(x+270,1120); g.close(); g.fi(i%2==0?"#d3263a":"#1d7f7f"); for(let j=0;j<3;j++){ g.begin(); g.mv(x+40+j*62,1120); g.ln(x+130,960); g.ln(x+72+j*62,1120); g.close(); g.fi("#ffffffcc"); } }
+        g.begin(); g.re(0,1330,1080,590); g.lin(0,1330,0,1920,"#c98a55,#8a5530"); g.fg(); }
     }
     g.end(key,1080,1920);
+    if(k==4){ for(let i=0;i<9;i++) mala(g,60+i*120,0,i%2==0?330:210,24,t,i,i%2); }
+    if(k==5){ g.save(); g.tr(790,900); g.rot(t*0.35); for(let i=0;i<8;i++){ g.begin(); g.mv(0,0); g.ln(Math.cos(i*TW/8)*290,Math.sin(i*TW/8)*290); g.st("#ffe3a0",7); } g.begin(); g.circ(0,0,290); g.st("#ffe3a0",10); g.begin(); g.circ(0,0,30); g.fi("#ffd34a"); g.restore(); for(let i=0;i<8;i++){ let a=t*0.35+i*TW/8; g.begin(); g.rr(790+Math.cos(a)*290-34,900+Math.sin(a)*290,68,54,14); g.fi(i%2==0?"#ff5f93":"#38c9b0"); } g.begin(); g.mv(790,900); g.ln(650,1330); g.mv(790,900); g.ln(930,1330); g.st("#ffe3a0",14); }
     if(k==0){ tree(g,90,1350,1.25,t,1); tree(g,1010,1360,1.1,t,4); toran(g,150,540,850,60,24,t,0); toran(g,540,930,850,60,24,t,0); }
     if(k==1){ for(let r=0;r<3;r++) for(let i=0;i<16;i++){ let q=i/15.0; let x=q*1080; let y=420+r*150+110*4*q*(1-q); let f=0.55+0.45*Math.sin(t*4+i*2+r); g.add(true); g.rad(x,y,36,a2(i%3==0?"#ff7aa5":"#ffd87a",0.7*f)+",#ffd87a00"); g.begin(); g.circ(x,y,36); g.fg(); g.add(false); g.begin(); g.circ(x,y,8); g.fi("#fff6d8"); } }
     if(k==2){ lantern(g,540,0,300,1.1,t,0,P[2],P[3]); toran(g,0,1080,60,90,30,t,0); }
@@ -823,7 +940,7 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
     let ls=script(d); let n=ls.length; let i=Math.floor(t/SAY); let end=n*SAY;
     if(t<end){
       let q=t-i*SAY; let ln=ls[i]; let c=ln.indexOf(":"); let who=c>0?ln.substring(0,c):"bor"; let say=c>0?ln.substring(c+1):ln;
-      let k=couple(d)?(i%4):((i+2)%4); let z=1.04+0.05*q/SAY; let cam=(i%2==0?-1:1)*18*(q/SAY-0.5);
+      let k=couple(d)?(i%6):((i+2)%6); let z=1.04+0.05*q/SAY; let cam=(i%2==0?-1:1)*18*(q/SAY-0.5);
       let sp=0.75+Math.min(1.6,len(say)*0.045); let talk=q>0.35&&q<0.35+sp*1.25?1:0; let inn=back(seg(q,0,0.55));
       g.save(); g.tr(540+cam,1200); g.sc(z,z); g.tr(-540,-1200); set(g,k,t,P);
       let two=who.indexOf("+")>0; let S=1.5; let base=1190; let px=540;
@@ -850,11 +967,15 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
   }
   function frame(g, t, d){
     let P=pal(d.pal); g.save();
-    if(d.tpl.equals("kham")) kham(g,t,d,P); else if(d.tpl.equals("moyur")) moyur(g,t,d,P); else if(d.tpl.equals("nodi")) nodi(g,t,d,P); else if(d.tpl.equals("rickshaw")) rickshaw(g,t,d,P); else if(d.tpl.equals("jamdani")) jamdani(g,t,d,P); else if(d.tpl.equals("jonmodin")) jonmodin(g,t,d,P); else if(d.tpl.equals("cartoon")) cartoon(g,t,d,P); else dorja(g,t,d,P);
+    if(d.tpl.equals("mehedi")) mehedi(g,t,d,P); else if(d.tpl.equals("mondop")) mondop(g,t,d,P); else if(d.tpl.equals("chand")) chand(g,t,d,P); else if(d.tpl.equals("fita")) fita(g,t,d,P); else if(d.tpl.equals("kham")) kham(g,t,d,P); else if(d.tpl.equals("moyur")) moyur(g,t,d,P); else if(d.tpl.equals("nodi")) nodi(g,t,d,P); else if(d.tpl.equals("rickshaw")) rickshaw(g,t,d,P); else if(d.tpl.equals("jamdani")) jamdani(g,t,d,P); else if(d.tpl.equals("jonmodin")) jonmodin(g,t,d,P); else if(d.tpl.equals("cartoon")) cartoon(g,t,d,P); else dorja(g,t,d,P);
     g.restore();
   }
-  function tpls(){ return ["dorja","kham","moyur","nodi","jamdani","rickshaw","jonmodin","cartoon"]; }
+  function tpls(){ return ["dorja","kham","moyur","mehedi","mondop","chand","nodi","jamdani","rickshaw","jonmodin","fita","cartoon"]; }
   function tplInfo(k){
+    if(k.equals("mehedi")) return [tr("মেহেদি রাত"),tr("দুই হাতে চোখের সামনে মেহেদির নকশা ফুটে ওঠে")];
+    if(k.equals("mondop")) return [tr("ছাদনাতলা"),tr("ফুলের মণ্ডপ, কলস আর যজ্ঞের আগুন, উড়ে আসে প্রজাপতি")];
+    if(k.equals("chand")) return [tr("চাঁদের রাত"),tr("মিনারের ওপরে বাঁকা চাঁদ ওঠে, দোলে রঙিন লণ্ঠন")];
+    if(k.equals("fita")) return [tr("ফিতা কাটা"),tr("কাঁচি ফিতা কাটে, পর্দা সরে, উদ্বোধনের দাওয়াত আসে")];
     if(k.equals("kham")) return [tr("সোনার খাম"),tr("মোমের সিল ভেঙে খাম খোলে, ভেতর থেকে উঠে আসে সোনালি কার্ড")];
     if(k.equals("moyur")) return [tr("ময়ূর মহল"),tr("ময়ূর পেখম মেলে, তার মাঝখানে ফুটে ওঠে আপনাদের নাম")];
     if(k.equals("nodi")) return [tr("জোছনার নৌকা"),tr("চাঁদের আলোয় ছইওয়ালা নৌকায় বর আর কনে, আকাশে ফানুস")];
@@ -911,11 +1032,20 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
 
   // ---------- নতুন দাওয়াতের নমুনা ----------
   function fresh(en){ let d=new D(); if(en){ d.lang="en"; d.a="Rafi"; d.b="Nusrat"; d.fa="Son of Mr. & Mrs. Abdul Karim"; d.fb="Daughter of Mr. & Mrs. Hasan Mahmud"; d.venue="Ruposhi Convention Hall"; d.area="Pragati Sarani, Dhaka"; d.host="With love, from both families"; d.msg="Your presence will complete our joy"; } return d; }
+  /** অনুষ্ঠানের দল: 0 বর-কনে, 1 সন্তান, 2 ঈদ, 3 উদ্বোধন */
+  function group(k){ if(k.equals("birthday")||k.equals("onno")||k.equals("aqiqa")) return 1; if(k.equals("eid")) return 2; if(k.equals("event")) return 3; return 0; }
+  function suits(t, k){ let q=group(k); if(t.equals("nodi")||t.equals("rickshaw")||t.equals("mehedi")||t.equals("mondop")) return q==0; if(t.equals("jonmodin")) return q==1; if(t.equals("fita")) return q==3; return true; }
+  function home(k){ let q=group(k); if(k.equals("mehendi")) return "mehedi"; return q==1?"jonmodin":(q==2?"chand":(q==3?"fita":"dorja")); }
   function setType(d, k){
-    let was=couple(d); d.type=k; let now=couple(d); if(was!=now){ d.lines=""; let z=fresh(d.lang.equals("en")); if(now){ d.a=z.a; d.b=z.b; d.fa=z.fa; d.fb=z.fb; d.host=z.host; } else { d.a=L(d,"আয়ান","Ayaan"); d.b=""; d.fa=k.equals("birthday")?L(d,"আমাদের সোনামণির পাঁচ বছর","Our little star turns five"):L(d,"আমাদের আদরের সন্তান","Our beloved child"); d.host=L(d,"মা ও বাবা","Mum and Dad"); } }
-    if(!now&&(d.tpl.equals("nodi")||d.tpl.equals("rickshaw"))) d.tpl="jonmodin"; if(now&&d.tpl.equals("jonmodin")) d.tpl="dorja";
+    let was=group(d.type)==group(k); d.type=k; if(!was){ d.lines=""; let z=fresh(d.lang.equals("en")); let q=group(k); d.host=z.host; if(q==0){ d.a=z.a; d.b=z.b; d.fa=z.fa; d.fb=z.fb; } else { d.b=""; d.fb="";
+        if(q==1){ d.a=L(d,"আয়ান","Ayaan"); d.fa=k.equals("birthday")?L(d,"আমাদের সোনামণির পাঁচ বছর","Our little star turns five"):L(d,"আমাদের আদরের সন্তান","Our beloved child"); d.host=L(d,"মা ও বাবা","Mum and Dad"); }
+        if(q==2){ d.a=L(d,"করিম পরিবার","Karim Family"); d.fa=L(d,"ঈদের দিনে আমাদের বাসায় দাওয়াত","Join us at home on Eid day"); d.host=L(d,"পরিবারের সবার পক্ষ থেকে","From all of us"); }
+        if(q==3){ d.a=L(d,"রূপসী ফ্যাশন","Ruposhi Fashion"); d.fa=L(d,"নতুন শোরুমের দরজা খুলছে","Our new showroom is opening"); d.host=L(d,"কর্তৃপক্ষ","The Management"); } } }
+    if(!suits(d.tpl,k)||(k.equals("mehendi")&&!was)) d.tpl=home(k);
   }
-  function setTpl(d, k){ if(k.equals("jonmodin")&&couple(d)) setType(d,"birthday"); if((k.equals("nodi")||k.equals("rickshaw"))&&!couple(d)) setType(d,"wedding"); d.tpl=k; }
+  function setTpl(d, k){ if(!suits(k,d.type)) setType(d,k.equals("jonmodin")?"birthday":(k.equals("fita")?"event":(k.equals("mehedi")?"mehendi":"wedding"))); d.tpl=k; }
+  function labA(d){ let q=group(d.type); return q==0?tr("বরের নাম"):(q==1?tr("সন্তানের নাম"):(q==2?tr("পরিবারের নাম"):tr("প্রতিষ্ঠানের নাম"))); }
+  function labF(d){ return couple(d)?tr("বরের পরিচয়"):tr("এক লাইনে পরিচয়"); }
   /** ভাষা বদলালে নমুনার লেখাগুলোও বদলায়, নিজের লেখা থাকে */
   function setLang(d, k){ let o=fresh(d.lang.equals("en")); d.lang=k; let n=fresh(k.equals("en")); if(d.a.equals(o.a)) d.a=n.a; if(d.b.equals(o.b)) d.b=n.b; if(d.fa.equals(o.fa)) d.fa=n.fa; if(d.fb.equals(o.fb)) d.fb=n.fb; if(d.venue.equals(o.venue)) d.venue=n.venue; if(d.area.equals(o.area)) d.area=n.area; if(d.host.equals(o.host)) d.host=n.host; if(d.msg.equals(o.msg)) d.msg=n.msg; }
 
@@ -956,21 +1086,27 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
 "aqiqa#আল্লাহর রহমতে আমাদের কন্যা [নাম]-এর আকিকা [তারিখ] বাদ জোহর। আপনার দোয়াই ওর সবচেয়ে বড় উপহার।#By the mercy of Allah, the Aqiqah of our daughter [name] will be held after Zuhr on [date]. Your prayers are the greatest gift for her.",
 "bou#শহরের বন্ধু, গ্রামের আত্মীয়, অফিসের সহকর্মী, সবাইকে একসঙ্গে পাওয়ার দিন এটাই। [তারিখ] বউভাত, [জায়গা]।#Friends from the city, family from the village, colleagues from work: this is the day we get everyone together. Reception on [date], [venue].",
 "anniv#পঁচিশ বছর আগে যাঁরা আমাদের বিয়েতে ছিলেন, তাঁদের আবার একসঙ্গে দেখতে চাই। রজতজয়ন্তীর আয়োজন [তারিখ], [জায়গা]।#We want to see everyone who stood with us twenty-five years ago. Our silver jubilee is on [date], at [venue].",
-"wedding#ঘরোয়া আয়োজনে, কাছের মানুষদের নিয়ে আমাদের আকদ [তারিখ]। ছোট তালিকায় আপনার নামটা সবার আগে লিখেছি।#Our Akd will be a small gathering of close people on [date]. It is a short list, and your name was the first one on it."
+"wedding#ঘরোয়া আয়োজনে, কাছের মানুষদের নিয়ে আমাদের আকদ [তারিখ]। ছোট তালিকায় আপনার নামটা সবার আগে লিখেছি।#Our Akd will be a small gathering of close people on [date]. It is a short list, and your name was the first one on it.",
+"mehendi#হাতে মেহেদি, মুখে গান, উঠোনে আড্ডা। [তারিখ] সন্ধ্যায় [কনে]-এর মেহেদি রাতে তোমাকে চাই। হাত খালি রেখে এসো, মেহেদি আমরা পরিয়ে দেব।#Henna on our hands, songs in the air. Come to the Mehendi night of [bride] on the evening of [date]. Keep your hands free, the henna is on us.",
+"wedding#প্রজাপতির আশীর্বাদে [তারিখ], [সময়] আমাদের কন্যা [কনে] ও [বর]-এর শুভ বিবাহ। আপনি সবান্ধব ও সপরিবারে এসে নবদম্পতিকে আশীর্বাদ করবেন।#With the blessings of Prajapati, our daughter [bride] will marry [groom] on [date] at [time]. Please come with family and friends and bless the couple.",
+"eid#ঈদের দিন দুপুরে আমাদের বাসায় সবার দাওয়াত। সেমাই থাকবে, গল্প থাকবে, আর থাকবে আপনার জন্য একটা চেয়ার। সময়: [সময়]।#You are all invited to our home for Eid lunch. There will be shemai, stories, and a chair kept just for you. Time: [time].",
+"eid#ব্যস্ততায় অনেক দিন দেখা হয় না। এবার ঈদের পরের দিন, [তারিখ], পুরোনো সবাই মিলে বসি। আপনি এলে তবেই আড্ডা জমবে।#We have all been too busy to meet. This time, let us sit together the day after Eid, [date]. It will not be the same without you.",
+"event#অনেক দিনের পরিশ্রমের পর [প্রতিষ্ঠান] দরজা খুলছে [তারিখ], [সময়]। ফিতা কাটার মুহূর্তে আপনাকে পাশে চাই।#After a long journey, [business] opens its doors on [date] at [time]. We would love to have you beside us when the ribbon is cut.",
+"event#আমাদের নতুন শাখার উদ্বোধনে আপনাকে সাদর আমন্ত্রণ। তারিখ: [তারিখ], সময়: [সময়], ঠিকানা: [ঠিকানা]। চা-নাশতার আয়োজন থাকবে।#You are cordially invited to the opening of our new branch. Date: [date], time: [time], address: [address]. Tea and snacks will be served."
   ];
   function row(i){ return ROWS[i].split("#"); }
   function dayNo(y, m, d){ return jdn(y,m,d)-jdn(2026,12,27); }
   function pick(n, len){ let k=n%len; return k<0?k+len:k; }
   /** আজকের লেখা, নকশা, রং, নাম */
   function todayRow(y, m, d){ return pick(dayNo(y,m,d),ROWS.length); }
-  function todayTpl(y, m, d){ let q=["kham","moyur","dorja","jamdani","nodi","rickshaw"]; return q[pick(dayNo(y,m,d),6)]; }
+  function todayTpl(y, m, d){ let q=["kham","moyur","dorja","jamdani","nodi","rickshaw","mondop","chand"]; return q[pick(dayNo(y,m,d),8)]; }
   function todayPal(y, m, d){ return pick(dayNo(y,m,d)*3,4); }
   function todayNames(y, m, d, en){
     let b=["রাফি#নুসরাত","তানভীর#মিম","অর্ণব#তিথি","সাকিব#জারিন","ফাহিম#লামিয়া","দীপ্ত#প্রিয়া","ইমন#সাদিয়া","নাঈম#তাসনিম","রোহান#ঐশী","আবির#মেহজাবিন","জুনায়েদ#ফারিহা"];
     let e=["Rafi#Nusrat","Tanvir#Mim","Arnab#Tithi","Sakib#Zarin","Fahim#Lamia","Dipto#Priya","Imon#Sadia","Nayeem#Tasnim","Rohan#Oishi","Abir#Mehzabin","Junaid#Fariha"];
     let k=pick(dayNo(y,m,d),11); return (en?e[k]:b[k]).split("#");
   }
-  function occ(k){ if(k.equals("holud")) return tr("গায়ে হলুদ"); if(k.equals("bou")) return tr("বউভাত"); if(k.equals("anniv")) return tr("বিবাহবার্ষিকী"); if(k.equals("birthday")) return tr("জন্মদিন"); if(k.equals("onno")) return tr("অন্নপ্রাশন"); if(k.equals("aqiqa")) return tr("আকিকা"); return tr("বিয়ে"); }
+  function occ(k){ if(k.equals("mehendi")) return tr("মেহেদি"); if(k.equals("eid")) return tr("ঈদের দাওয়াত"); if(k.equals("event")) return tr("উদ্বোধন বা অনুষ্ঠান"); if(k.equals("holud")) return tr("গায়ে হলুদ"); if(k.equals("bou")) return tr("বউভাত"); if(k.equals("anniv")) return tr("বিবাহবার্ষিকী"); if(k.equals("birthday")) return tr("জন্মদিন"); if(k.equals("onno")) return tr("অন্নপ্রাশন"); if(k.equals("aqiqa")) return tr("আকিকা"); return tr("বিয়ে"); }
 
 /** এআই কার্টুনের প্রম্পট নিজে থেকে লেখে। প্রতি ধাপ: নাম, কোথায়, লিংক, কী করবেন, প্রম্পট */
 
