@@ -395,8 +395,8 @@ function hole2(g){g.x.globalCompositeOperation='source-over'}
     if(v>0){ g.save(); g.al(v); let y=cy-170; let k=back(seg(t,c+0.1,c+0.8)); let hop=Math.abs(Math.sin(t*3))*12;
       g.save(); g.tr(x,y-60-hop); g.sc(k*1.25,k*1.25); g.begin(); g.mv(0,58); g.cb(-20,20,-50,0,-50,-34); g.cb(-50,-92,50,-92,50,-34); g.cb(50,0,20,20,0,58); g.close(); g.fi(acc); g.begin(); g.circ(0,-34,20); g.fi("#ffffff"); g.restore();
       g.save(); rise(g,t,c+0.3,40); let h=para(g,d.venue,"head",82,w,x,y+130,100,ink); g.restore();
-      g.save(); rise(g,t,c+0.6,20); orn(g,x,y+75+h,130,out(seg(t,c+0.6,c+1.3)),acc); g.restore();
-      g.save(); rise(g,t,c+0.8,30); para(g,d.area,"body",48,w,x,y+165+h,64,soft); g.restore();
+      g.save(); rise(g,t,c+0.6,20); orn(g,x,y+88+h,130,out(seg(t,c+0.6,c+1.3)),acc); g.restore();
+      g.save(); rise(g,t,c+0.8,30); para(g,d.area,"body",48,w,x,y+176+h,64,soft); g.restore();
       g.restore(); }
     v=ease(seg(t,e,e+0.45));
     if(v>0){ g.save(); g.al(v); let y=cy-130;
