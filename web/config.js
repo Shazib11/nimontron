@@ -8,3 +8,5 @@ const CONFIG={
   APK:'',                 // অ্যাপের লিংক (Play Store, বা digital-invitation-card.apk)
   PRICE:{video:499,cartoon:999,custom:2499}
 };
+/* অ্যাডমিন প্যানেলে যা সেভ করবেন, সেটা এগুলোর ওপরে বসে */
+if(typeof window!=='undefined'&&window.SITE)Object.assign(CONFIG,window.SITE);

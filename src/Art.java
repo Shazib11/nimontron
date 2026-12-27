@@ -24,7 +24,7 @@ public class Art extends H {
     return new String[]{"#0d4a4d","#052527","#d92070","#ecd096","#fdf4ec","#1d7f7f"};
   }
   static String palName(int i){
-    if(i==1) return "সিঁদুর"; if(i==2) return "জামরঙা"; if(i==3) return "নীলাম্বরী"; return "ময়ূরকণ্ঠী";
+    if(i==1) return tr("সিঁদুর"); if(i==2) return tr("জামরঙা"); if(i==3) return tr("নীলাম্বরী"); return tr("ময়ূরকণ্ঠী");
   }
 
   // ---------- লেখা ----------
@@ -67,6 +67,15 @@ public class Art extends H {
     int m=num(d.date,5,7)-1; String y=d.date.substring(0,4);
     return d.lang.equals("en")?e[m]+" "+y:b[m]+" "+bn(y);
   }
+  /** বাংলাদেশের বর্তমান বাংলা পঞ্জিকা (২০১৯ সংস্কার): ১৪ এপ্রিল = ১ বৈশাখ */
+  static int jdn(int y,int m,int d){ int a=(int)((14-m)/12.0); int yy=y+4800-a; int mm=m+12*a-3; return (int)(d+Math.floor((153*mm+2)/5.0)+365*yy+Math.floor(yy/4.0)-Math.floor(yy/100.0)+Math.floor(yy/400.0)-32045); }
+  static String bangla(int y,int m,int d){
+    int by=(m>4||(m==4&&d>=14))?y:y-1; int k=jdn(y,m,d)-jdn(by,4,14); boolean lp=((by+1)%4==0&&(by+1)%100!=0)||(by+1)%400==0;
+    String[] n=new String[]{"বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"}; int i=0;
+    for(int q=0;q<11;q++){ int L=q<6?31:(q==10?(lp?30:29):30); if(k>=L&&i==q){ k=k-L; i=i+1; } }
+    return bn(""+(k+1))+" "+n[i]+" "+bn(""+(by-593));
+  }
+  static String banglaOf(D d){ return bangla(num(d.date,0,4),num(d.date,5,7),num(d.date,8,10)); }
   static String clock(D d){
     int h=num(d.time,0,2); int m=num(d.time,3,5); int k=h%12; if(k==0) k=12;
     String mm=m<10?"0"+m:""+m;
@@ -74,10 +83,10 @@ public class Art extends H {
     if(d.lang.equals("en")) return k+":"+mm+(h<12?" AM":" PM");
     return p+" "+bn(k+":"+mm);
   }
-  static void fit(G g,String s,String f,double size,double max,double x,double y,String col){
+  static void fit(G g,String s,String f,double size,double max,double x,double y,String col){ if(f.equals("head")&&latin(s)){ f="logo"; size=size*1.14; }
     g.font(f,size); double w=g.mw(s); if(w>max){ g.font(f,size*max/w); } g.tx(s,x,y,1,col);
   }
-  static double para(G g,String s,String f,double size,double max,double x,double y,double lh,String col){
+  static double para(G g,String s,String f,double size,double max,double x,double y,double lh,String col){ if(f.equals("head")&&latin(s)){ f="logo"; size=size*1.14; }
     g.font(f,size); String[] q=g.wrap(s,max);
     for(int i=0;i<q.length;i++){ g.tx(q[i],x,y+i*lh,1,col); }
     return q.length*lh;
@@ -326,7 +335,7 @@ public class Art extends H {
     g.begin(); g.circ(-28-w*k,0,6*k); g.circ(28+w*k,0,6*k); g.fi(c); g.restore();
   }
   static void nameText(G g,String s,double x,double y,double size,double max,String c0,String c1){
-    g.font("name",size); double w=g.mw(s); if(w>max) size=size*max/w; g.font("name",size);
+    String f=latin(s)?"logo":"name"; if(latin(s)) size=size*1.16; g.font(f,size); double w=g.mw(s); if(w>max) size=size*max/w; g.font(f,size);
     g.lin(0,y-size*0.8,0,y+size*0.3,c0+","+c1); g.txg(s,x,y,1);
   }
   /** cy = লেখার মাঝখান; s = শুরু (সেকেন্ড) */
@@ -356,6 +365,7 @@ public class Art extends H {
       g.save(); rise(g,t,b+0.6,30); fit(g,month(d),"head",76,w,x,y+390,ink); g.restore();
       g.save(); rise(g,t,b+0.8,20); orn(g,x,y+450,130,out(seg(t,b+0.8,b+1.5)),acc); g.restore();
       g.save(); rise(g,t,b+1.0,30); fit(g,clock(d),"body",56,w,x,y+540,ink); g.restore();
+      if(d.lang.equals("bn")){ g.save(); rise(g,t,b+1.2,20); fit(g,banglaOf(d),"body",36,w,x,y+602,soft); g.restore(); }
       g.restore(); }
     v=vis(t,c,e,0.45);
     if(v>0){ g.save(); g.al(v); double y=cy-170; double k=back(seg(t,c+0.1,c+0.8)); double hop=Math.abs(Math.sin(t*3))*12;
@@ -416,7 +426,7 @@ public class Art extends H {
     g.end("frame"+P[0],1080,1920);
   }
   static void dorja(G g,double t,D d,String[] P){
-    double op=ease(seg(t,2.1,4.1)); double z=1+3.4*Math.pow(ease(seg(t,2.9,4.9)),1.6); double inn=ease(seg(t,3.7,4.8));
+    double op=ease(seg(t,2.1,4.1)); double z=1+3.4*Math.pow(ease(seg(t,2.9,4.9)),1.6); double inn=ease(seg(t,3.25,4.1));
     if(inn<1){
       g.save(); g.tr(540,1120); g.sc(z,z); g.tr(-540,-1120);
       facade(g,P);
@@ -623,6 +633,92 @@ public class Art extends H {
     info(g,t,d,660,740,"#ffffff",a2("#fff3dc",0.95),"#ffffff",P[3],"#ffd34a",4.2);
   }
 
+  // ---------- ৭. সোনার খাম ----------
+  static void goldp(G g,double x0,double y0,double x1,double y1){ g.lin(x0,y0,x1,y1,"#8a6428,#f6e2ae,#c79a4b,#fff4d0,#b98a3c,#f0d596"); }
+  static void velvet(G g,String[] P){
+    if(g.lay("velvet"+P[0],1080,1920)){
+      g.rad(540,860,1250,P[5]+","+P[0]+","+P[1]); g.begin(); g.re(0,0,1080,1920); g.fg();
+      for(int j=0;j<9;j++) for(int i=0;i<6;i++){ g.save(); g.tr(i*216+(j%2)*108,j*230+20); g.al(0.13); g.sc(0.82,0.82); ring(g,8,14,60,18,P[3],"",0,1); for(int k=0;k<4;k++){ g.save(); g.rot(k*PI/2); kolka(g,0,-88,0.42,0,P[3],P[0]); g.restore(); } g.restore(); }
+      g.rad(540,860,1200,"#00000000,#00000000,"+a2(P[1],0.95)); g.begin(); g.re(0,0,1080,1920); g.fg();
+    }
+    g.end("velvet"+P[0],1080,1920);
+  }
+  static void dust(G g,double t,int n){
+    g.save(); g.add(true); for(int i=0;i<n;i++){ double x=rnd(i)*1080+Math.sin(t*0.5+i)*46; double y=1960-(rnd(i+60)*2000+t*(26+rnd(i+9)*60))%2000; double tw=0.35+0.65*Math.abs(Math.sin(t*2.2+i*1.7)); double z=3+rnd(i+5)*8; g.rad(x,y,z*3.2,a2("#ffe6a0",0.6*tw)+",#ffcf6a00"); g.begin(); g.circ(x,y,z*3.2); g.fg(); g.begin(); g.circ(x,y,z*0.34); g.fi(a2("#fffbe6",tw)); } g.restore();
+  }
+  static void seal(G g,double s,String[] P,int half,double op){
+    g.save(); g.sc(s,s); g.al(op);
+    if(half!=0){ g.begin(); if(half<0){ g.mv(-160,-160); g.ln(6,-160); g.ln(-14,-60); g.ln(16,-10); g.ln(-12,50); g.ln(8,160); g.ln(-160,160); } else { g.mv(160,-160); g.ln(6,-160); g.ln(-14,-60); g.ln(16,-10); g.ln(-12,50); g.ln(8,160); g.ln(160,160); } g.close(); g.clip(); }
+    g.begin(); for(int i=0;i<13;i++) g.circ(Math.cos(i*TW/13)*82,Math.sin(i*TW/13)*82,25+rnd(i)*10); g.circ(0,0,92); g.rad(-30,-40,170,"#ff6fa8,"+P[2]+",#7d0f42"); g.fg();
+    g.begin(); g.circ(0,0,74); g.st("#7d0f4299",6); g.begin(); g.circ(0,0,71); g.st("#ff9cc4aa",2.5);
+    ring(g,10,16,62,15,"#ffb3d2","#8a1048",2,1); g.save(); g.rot(PI/10); ring(g,10,8,40,11,"#ffd9e8","",0,1); g.restore(); g.begin(); g.circ(0,0,10); g.fi("#8a1048"); g.restore();
+  }
+  static void envBack(G g,String[] P){ g.begin(); g.rr(-430,-280,860,560,26); g.lin(0,-280,0,280,P[1]+","+P[0]); g.fg(); g.begin(); g.rr(-404,-256,808,512,18); g.fi(a2(P[2],0.35)); for(int i=0;i<9;i++) for(int j=0;j<5;j++){ g.save(); g.tr(-360+i*90,-206+j*102); g.sc(0.26,0.26); ring(g,8,10,90,26,a2(P[3],0.5),"",0,1); g.restore(); } }
+  static void envFront(G g,String[] P){
+    g.begin(); g.mv(-430,-262); g.ln(0,60); g.ln(430,-262); g.ln(430,254); g.qd(430,280,404,280); g.ln(-404,280); g.qd(-430,280,-430,254); g.close(); g.lin(0,-262,0,280,"#fffdf6,"+P[4]+",#ead9bd"); g.fg();
+    g.begin(); g.mv(-424,272); g.ln(-40,-14); g.qd(0,-42,40,-14); g.ln(424,272); g.st("#c9ab72",3);
+    g.begin(); g.mv(-430,-262); g.ln(0,60); g.ln(430,-262); goldp(g,-430,-262,430,60); g.sg(9);
+    g.begin(); g.mv(-430,-262); g.ln(-430,254); g.qd(-430,280,-404,280); g.ln(404,280); g.qd(430,280,430,254); g.ln(430,-262); goldp(g,-430,-280,430,280); g.sg(6);
+  }
+  static void kham(G g,double t,D d,String[] P){
+    velvet(g,P); dust(g,t,40); mandala(g,540,860,780,seg(t,0,3),P[3],0.13);
+    double inn=out(seg(t,0.1,1.3)); double op=ease(seg(t,1.9,2.9)); double up=ease(seg(t,2.7,3.9)); double full=ease(seg(t,3.5,4.7)); double sink=ease(seg(t,3.5,4.7)); double cy=980+(1-inn)*1300+sink*760+Math.sin(t*1.5)*8*(1-op); double z=mix(0.7,1.08,inn);
+    g.save(); g.al(0.5*inn*(1-sink)); g.rad(540,1360,520,"#00000099,#00000000"); g.save(); g.tr(540,1330); g.sc(1,0.16); g.begin(); g.circ(0,0,520); g.rad(0,0,520,"#000000aa,#00000000"); g.fg(); g.restore(); g.restore();
+    g.save(); g.tr(540,cy); g.rot((1-inn)*0.5); g.sc(z,z); envBack(g,P);
+    if(op>=0.5){ g.save(); g.tr(0,-270); g.sc(1,-(op-0.5)*2); g.begin(); g.mv(-430,0); g.ln(-34,330); g.qd(0,356,34,330); g.ln(430,0); g.close(); g.lin(0,0,0,340,a2(P[2],1)+",#9c1450"); g.fg(); goldp(g,-430,0,430,340); g.sg(8); g.restore(); }
+    g.restore();
+    double cw=mix(720,860,full); double ch=mix(500,1330,full); double ccy=mix(cy,mix(cy-420,880,full),up);
+    if(op>=0.5){
+      g.save(); g.tr(540,ccy); g.begin(); g.rr(-cw/2+10,-ch/2+18,cw,ch,34); g.fi("#00000040"); g.begin(); g.rr(-cw/2,-ch/2,cw,ch,34); g.lin(0,-ch/2,0,ch/2,"#ffffff,"+P[4]+",#f8e8d4"); g.fg(); goldp(g,-cw/2,-ch/2,cw/2,ch/2); g.sg(10); g.begin(); g.rr(-cw/2+26,-ch/2+26,cw-52,ch-52,22); goldp(g,cw/2,-ch/2,-cw/2,ch/2); g.sg(3);
+      if(full>0){ g.save(); g.al(full); g.begin(); g.rr(-cw/2,-ch/2,cw,ch,34); g.clip(); mandala(g,0,-40,520,seg(t,3.9,6),P[3],0.22);
+        for(int k=0;k<4;k++){ g.save(); g.tr(k%2==0?-cw/2+26:cw/2-26,k<2?-ch/2+26:ch/2-26); double q=out(seg(t,4.0+k*0.12,5.2+k*0.12)); g.sc((k%2==0?1:-1)*q,(k<2?1:-1)*q); for(int i=0;i<5;i++){ g.save(); g.rot(PI/2+i*PI/8+0.0); g.tr(0,0); petal(g,26,190-Math.abs(i-2)*26,26); g.fi(i%2==0?a2(P[2],0.9):a2(P[0],0.9)); g.restore(); } for(int i=0;i<4;i++){ g.begin(); g.circ(Math.cos(PI/16+i*PI/8+0.12)*196,Math.sin(PI/16+i*PI/8+0.12)*196,9); g.fi(P[3]); } g.begin(); g.circ(0,0,30); g.fi(P[3]); g.restore(); }
+        double sh=(t*0.22)%1.6-0.3; g.save(); g.rot(0.35); g.begin(); g.re(-900+sh*1800,-1200,150,2400); g.lin(-900+sh*1800,0,-750+sh*1800,0,"#ffffff00,#ffffff70,#ffffff00"); g.fg(); g.restore(); g.restore(); }
+      g.restore(); }
+    g.save(); g.tr(540,cy); g.rot((1-inn)*0.5); g.sc(z,z); envFront(g,P);
+    if(op<0.5){ g.save(); g.tr(0,-270); g.sc(1,1-op*2); g.begin(); g.mv(-430,0); g.ln(-34,330); g.qd(0,356,34,330); g.ln(430,0); g.close(); g.lin(0,0,0,340,"#fffaf0,"+P[4]+",#e2cda8"); g.fg(); goldp(g,-430,0,430,340); g.sg(8); g.restore(); }
+    double cr=seg(t,1.5,2.4); double pr=1+0.05*Math.sin(t*6)*(1-seg(t,1.2,1.5)); if(cr<1){ if(cr<=0){ g.save(); g.tr(0,66); seal(g,pr,P,0,1); g.restore(); } else for(int k=-1;k<=1;k=k+2){ g.save(); g.tr(k*cr*150,66+cr*cr*420); g.rot(k*cr*0.9); seal(g,1,P,k,1-cr*cr); g.restore(); } }
+    g.restore();
+    double v=vis(t,0.5,2.7,0.5); if(v>0){ g.save(); g.al(v); g.tr(0,(1-out(seg(t,0.5,1.4)))*-40); nameText(g,heading(d),540,400,138,900,"#fff6da",P[3]); orn(g,540,470,150,out(seg(t,0.8,1.8)),P[3]); fit(g,sub(d),"body",44,900,540,548,P[4]); g.restore(); }
+    if(full>0) info(g,t,d,870,720,P[1],a2(P[0],0.95),P[2],P[0],P[2],4.6);
+    petals(g,t,9,P[2],"#ffc2da",0.75*full);
+  }
+
+  // ---------- ৮. ময়ূর মহল ----------
+  static void pakha(G g,String key,double L){
+    if(g.lay(key,170,L)){
+      g.tr(85,L); g.begin(); g.mv(0,0); g.qd(5,-L*0.5,0,-L+70); g.st("#d9c06a",4.5);
+      for(int i=0;i<30;i++){ double y=-L*0.30-i*(L*0.58)/30; double w=26+i*1.35; g.begin(); g.mv(0,y); g.qd(-w*0.7,y-8,-w,y-36); g.mv(0,y); g.qd(w*0.7,y-8,w,y-36); g.st(i%3==0?"#7fd6a0":(i%3==1?"#2f9f86":"#1b7f7c"),3.4); }
+      g.tr(0,-L+92);
+      g.begin(); g.mv(0,74); g.cb(-84,40,-80,-70,0,-88); g.cb(80,-70,84,40,0,74); g.close(); g.lin(0,-88,0,74,"#b9d65a,#3fae6d,#1c7c6c"); g.fg();
+      g.begin(); g.mv(0,58); g.cb(-60,30,-58,-50,0,-64); g.cb(58,-50,60,30,0,58); g.close(); g.lin(0,-64,0,58,"#f3cf6b,#c98a2e"); g.fg();
+      g.begin(); g.mv(0,46); g.cb(-44,24,-42,-36,0,-46); g.cb(42,-36,44,24,0,46); g.close(); g.fi("#19b3b8");
+      g.begin(); g.mv(0,38); g.cb(-30,18,-28,-18,-8,-26); g.qd(0,-14,8,-26); g.cb(28,-18,30,18,0,38); g.close(); g.lin(0,-26,0,38,"#2b2a86,#14134a"); g.fg(); g.begin(); g.el(-9,4,5,8); g.fi("#ffffff55");
+    }
+    g.end(key,170,L);
+  }
+  static void moyur(G g,double t,D d,String[] P){
+    if(g.lay("mbg"+P[0],1080,1920)){ g.rad(540,1180,1500,P[5]+","+P[0]+","+P[1]+","+P[1]); g.begin(); g.re(0,0,1080,1920); g.fg(); for(int i=0;i<90;i++){ g.begin(); g.circ(rnd(i)*1080,rnd(i+80)*1000,1+rnd(i+4)*2.2); g.fi(a2("#fff3cf",0.2+rnd(i+7)*0.5)); } g.begin(); g.el(540,1930,960,190); g.lin(0,1740,0,1920,"#1c6b52,#0a332d"); g.fg(); }
+    g.end("mbg"+P[0],1080,1920);
+    double[] L=new double[]{1530,1330,1120}; int[] n=new int[]{17,15,13};
+    for(int k=0;k<3;k++) for(int i=0;i<n[k];i++){ double u=i*1.0/(n[k]-1); double c=Math.abs(u-0.5)*2; double q=out(seg(t,0.35+k*0.16+c*0.7,1.8+k*0.16+c*0.9)); if(q>0){ double a=mix(-1.42,1.42,u)*q+Math.sin(t*1.3+u*7+k)*0.012; g.save(); g.tr(540,1560); g.rot(a); double z=0.55+0.45*q; g.sc(z,z); g.al(c1(q*2)); g.tr(-85,-L[k]); pakha(g,"pakh"+k,L[k]); g.restore(); } }
+    dust(g,t,34);
+    // লেখার খিলান
+    double o=back(seg(t,2.0,3.2)); if(o>0){ g.save(); g.tr(540,1300); g.sc(o,o); g.tr(-540,-1300); if(g.lay("marc"+P[0],1080,1920)){ arch(g,540,1256,732,968,9); g.fi("#00000055"); arch(g,540,1236,712,948,9); g.lin(0,250,0,1236,"#ffffff,"+P[4]+",#f6e6d2"); g.fg(); goldp(g,140,200,940,1310); g.sg(16); arch(g,540,1212,660,892,9); goldp(g,940,200,140,1310); g.sg(4); }
+      g.end("marc"+P[0],1080,1920); g.save(); arch(g,540,1236,712,948,9); g.clip(); mandala(g,540,770,380,seg(t,2.8,5),P[3],0.22); g.restore(); g.restore(); }
+    // ময়ূর
+    double b=out(seg(t,0.1,1.1)); double nk=Math.sin(t*1.4)*0.05; g.save(); g.tr(540,1706+(1-b)*500); g.sc(0.98,0.98);
+    for(int k=-1;k<=1;k=k+2){ g.begin(); g.mv(k*24,40); g.ln(k*28,122); g.mv(k*28,122); g.ln(k*62,136); g.mv(k*28,122); g.ln(k*4,138); g.st("#c98a4a",9); }
+    g.begin(); g.mv(0,-270); g.cb(-60,-200,-132,-110,-104,-10); g.cb(-84,62,84,62,104,-10); g.cb(132,-110,60,-200,0,-270); g.close(); g.lin(-120,-200,120,60,"#1fa7c4,#1657a8,#1c2f86"); g.fg();
+    for(int j=0;j<5;j++) for(int i=0;i<5-(j%2);i++){ double x=(i-(4-(j%2))/2.0)*36; double y=-116+j*32; g.begin(); g.mv(x-17,y); g.qd(x,y+26,x+17,y); g.st("#6fe0e6aa",4); }
+    g.save(); g.tr(0,-200); g.rot(nk); g.begin(); g.mv(-46,30); g.cb(-34,-60,-40,-120,-34,-160); g.cb(-30,-214,30,-214,34,-160); g.cb(40,-120,34,-60,46,30); g.close(); g.lin(-40,0,40,0,"#1a86c0,#27b6cf,#1450a0"); g.fg();
+    for(int i=0;i<7;i++){ double a=(i-3)*0.24; g.save(); g.tr(0,-198); g.rot(a); g.begin(); g.mv(0,0); g.ln(0,-66); g.st("#1b6fb0",3.5); g.begin(); g.circ(0,-72,9); g.fi("#27c4cf"); g.begin(); g.circ(0,-72,4); g.fi("#f3cf6b"); g.restore(); }
+    for(int k=-1;k<=1;k=k+2){ g.begin(); g.el(k*17,-160,12,15); g.fi("#ffffff"); double bk=(t%4.1)<0.14?0.15:1; g.begin(); g.el(k*16,-158,7,9*bk); g.fi("#120c1c"); g.begin(); g.circ(k*16+2,-162,2.6); g.fi("#ffffff"); g.begin(); g.mv(k*6,-180); g.qd(k*18,-188,k*30,-176); g.st("#ffffff",4); }
+    g.begin(); g.mv(-10,-146); g.ln(10,-146); g.ln(0,-118); g.close(); g.fi("#f3b23c"); g.begin(); g.mv(-44,6); g.qd(0,46,44,6); goldp(g,-44,0,44,40); g.sg(10); g.begin(); g.circ(0,32,13); g.fi(P[2]); g.restore(); g.restore();
+    for(int i=0;i<4;i++) shapla(g,70+i*313,1868-(i%2)*34,0.86,t,i,P[2]); for(int i=0;i<3;i++) diya(g,235+i*305,1846,0.9,t,i*1.9);
+    double v=vis(t,2.7,5.0,0.45); if(v>0){ g.save(); g.al(v); nameText(g,heading(d),540,730,124,580,P[2],P[0]); orn(g,540,800,130,out(seg(t,3.0,3.8)),P[2]); fit(g,sub(d),"body",40,560,540,874,P[0]); g.restore(); }
+    g.save(); g.tr(540,770); g.sc(0.88,0.88); g.tr(-540,-790); info(g,t,d,790,640,P[1],a2(P[0],0.95),P[2],P[0],P[2],5.0); g.restore();
+  }
+
   // ---------- ৬. কার্টুন গল্প ----------
   static String[] script(D d){
     String s=d.lines; if(len(s)==0) s=autoLines(d); return s.split("\n");
@@ -637,7 +733,7 @@ public class Art extends H {
       :"bor:এই যে, শুনছেন? আমি "+d.a+"। একটা সুখবর আছে!\nkone:আমি "+d.b+"। হ্যাঁ, আমাদের "+fest(d)+"!\ndada:নাতির বিয়ে বলে কথা! আমি তো নাচের প্র্যাকটিস শুরু করে দিয়েছি!\nbor:তারিখটা লিখে রাখুন: "+when+", "+clock(d)+"\nkone:জায়গা: "+d.venue+", "+d.area+"\ndadi:পেট খালি রেখে আসবেন, কাচ্চিটা কিন্তু স্পেশাল!\nbor+kone:আপনি না এলে কিন্তু খুব রাগ করব!";
   }
   static String whoName(String k){
-    if(k.equals("bor")) return "বর"; if(k.equals("kone")) return "কনে"; if(k.equals("dada")) return "দাদু"; if(k.equals("dadi")) return "দাদি"; if(k.equals("khoka")) return "খোকা"; if(k.equals("khuki")) return "খুকি"; if(k.equals("bor+kone")) return "বর ও কনে"; return "মামা";
+    if(k.equals("bor")) return tr("বর"); if(k.equals("kone")) return tr("কনে"); if(k.equals("dada")) return tr("দাদু"); if(k.equals("dadi")) return tr("দাদি"); if(k.equals("khoka")) return tr("খোকা"); if(k.equals("khuki")) return tr("খুকি"); if(k.equals("bor+kone")) return tr("বর ও কনে"); return tr("মামা");
   }
   /** রাফি -> রাফির, নুসরাত -> নুসরাতের */
   static String poss(String n){ n=n.trim(); if(len(n)==0) return n; String z=n.substring(len(n)-1); if("ািীুূৃেৈোৌ".indexOf(z)>=0) return n+"র"; return n+"ের"; }
@@ -718,17 +814,19 @@ public class Art extends H {
   }
   static void frame(G g,double t,D d){
     String[] P=pal(d.pal); g.save();
-    if(d.tpl.equals("nodi")) nodi(g,t,d,P); else if(d.tpl.equals("rickshaw")) rickshaw(g,t,d,P); else if(d.tpl.equals("jamdani")) jamdani(g,t,d,P); else if(d.tpl.equals("jonmodin")) jonmodin(g,t,d,P); else if(d.tpl.equals("cartoon")) cartoon(g,t,d,P); else dorja(g,t,d,P);
+    if(d.tpl.equals("kham")) kham(g,t,d,P); else if(d.tpl.equals("moyur")) moyur(g,t,d,P); else if(d.tpl.equals("nodi")) nodi(g,t,d,P); else if(d.tpl.equals("rickshaw")) rickshaw(g,t,d,P); else if(d.tpl.equals("jamdani")) jamdani(g,t,d,P); else if(d.tpl.equals("jonmodin")) jonmodin(g,t,d,P); else if(d.tpl.equals("cartoon")) cartoon(g,t,d,P); else dorja(g,t,d,P);
     g.restore();
   }
-  static String[] tpls(){ return new String[]{"dorja","nodi","rickshaw","jamdani","jonmodin","cartoon"}; }
+  static String[] tpls(){ return new String[]{"dorja","kham","moyur","nodi","jamdani","rickshaw","jonmodin","cartoon"}; }
   static String[] tplInfo(String k){
-    if(k.equals("nodi")) return new String[]{"জোছনার নৌকা","চাঁদের আলোয় ছইওয়ালা নৌকায় বর আর কনে, আকাশে ফানুস"};
-    if(k.equals("rickshaw")) return new String[]{"রঙিন রিকশা","ফুল সাজানো রিকশায় শহর ঘুরে দাওয়াত"};
-    if(k.equals("jamdani")) return new String[]{"জামদানি","সোনালি সুতোয় চোখের সামনে বোনা হয় শাড়ির নকশা"};
-    if(k.equals("jonmodin")) return new String[]{"জন্মদিনের আসর","তিনতলা কেক, বেলুন আর নাচতে থাকা খোকা-খুকি"};
-    if(k.equals("cartoon")) return new String[]{"কার্টুন গল্প","বর, কনে, দাদু, দাদি নিজের মুখে দাওয়াত দেন"};
-    return new String[]{"রাজদুয়ার","কারুকাজ করা দরজা খুলে যায়, ভেতরে আলোয় ভরা মহল"};
+    if(k.equals("kham")) return new String[]{tr("সোনার খাম"),tr("মোমের সিল ভেঙে খাম খোলে, ভেতর থেকে উঠে আসে সোনালি কার্ড")};
+    if(k.equals("moyur")) return new String[]{tr("ময়ূর মহল"),tr("ময়ূর পেখম মেলে, তার মাঝখানে ফুটে ওঠে আপনাদের নাম")};
+    if(k.equals("nodi")) return new String[]{tr("জোছনার নৌকা"),tr("চাঁদের আলোয় ছইওয়ালা নৌকায় বর আর কনে, আকাশে ফানুস")};
+    if(k.equals("rickshaw")) return new String[]{tr("রঙিন রিকশা"),tr("ফুল সাজানো রিকশায় শহর ঘুরে দাওয়াত")};
+    if(k.equals("jamdani")) return new String[]{tr("জামদানি"),tr("সোনালি সুতোয় চোখের সামনে বোনা হয় শাড়ির নকশা")};
+    if(k.equals("jonmodin")) return new String[]{tr("জন্মদিনের আসর"),tr("তিনতলা কেক, বেলুন আর নাচতে থাকা খোকা-খুকি")};
+    if(k.equals("cartoon")) return new String[]{tr("কার্টুন গল্প"),tr("বর, কনে, দাদু, দাদি নিজের মুখে দাওয়াত দেন")};
+    return new String[]{tr("রাজদুয়ার"),tr("কারুকাজ করা দরজা খুলে যায়, ভেতরে আলোয় ভরা মহল")};
   }
 
   // ---------- সুর: নিজেদের বানানো, কপিরাইট নেই ----------
@@ -773,7 +871,17 @@ public class Art extends H {
   static String orderKey(D d){ return d.a.trim()+"|"+(couple(d)?d.b.trim():"")+"|"+d.date; }
   /** ok = "cartoon#..." বা "video#..."; কার্টুনের কোডে সব ডিজাইন খোলে */
   static boolean paid(D d,String ok){ return ok.equals("cartoon#"+orderKey(d))||(!d.tpl.equals("cartoon")&&ok.equals("video#"+orderKey(d))); }
-  static void mark(G g,String brand){ g.save(); g.font("body",34); String s=brand+" দিয়ে তৈরি"; double w=g.mw(s)+56; g.begin(); g.rr(540-w/2,1838,w,58,29); g.fi("#00000066"); g.tx(s,540,1878,1,"#ffffff"); g.restore(); }
+  static void mark(G g,String brand,D d){ g.save(); g.font("body",34); String s=d.lang.equals("en")?"Made with "+brand:brand+" দিয়ে তৈরি"; double w=g.mw(s)+56; g.begin(); g.rr(540-w/2,1838,w,58,29); g.fi("#00000066"); g.tx(s,540,1878,1,"#ffffff"); g.restore(); }
+
+  // ---------- নতুন দাওয়াতের নমুনা ----------
+  static D fresh(boolean en){ D d=new D(); if(en){ d.lang="en"; d.a="Rafi"; d.b="Nusrat"; d.fa="Son of Mr. & Mrs. Abdul Karim"; d.fb="Daughter of Mr. & Mrs. Hasan Mahmud"; d.venue="Ruposhi Convention Hall"; d.area="Pragati Sarani, Dhaka"; d.host="With love, from both families"; d.msg="Your presence will complete our joy"; } return d; }
+  static void setType(D d,String k){
+    boolean was=couple(d); d.type=k; boolean now=couple(d); if(was!=now){ d.lines=""; D z=fresh(d.lang.equals("en")); if(now){ d.a=z.a; d.b=z.b; d.fa=z.fa; d.fb=z.fb; d.host=z.host; } else { d.a=L(d,"আয়ান","Ayaan"); d.b=""; d.fa=k.equals("birthday")?L(d,"আমাদের সোনামণির পাঁচ বছর","Our little star turns five"):L(d,"আমাদের আদরের সন্তান","Our beloved child"); d.host=L(d,"মা ও বাবা","Mum and Dad"); } }
+    if(!now&&(d.tpl.equals("nodi")||d.tpl.equals("rickshaw"))) d.tpl="jonmodin"; if(now&&d.tpl.equals("jonmodin")) d.tpl="dorja";
+  }
+  static void setTpl(D d,String k){ if(k.equals("jonmodin")&&couple(d)) setType(d,"birthday"); if((k.equals("nodi")||k.equals("rickshaw"))&&!couple(d)) setType(d,"wedding"); d.tpl=k; }
+  /** ভাষা বদলালে নমুনার লেখাগুলোও বদলায়, নিজের লেখা থাকে */
+  static void setLang(D d,String k){ D o=fresh(d.lang.equals("en")); d.lang=k; D n=fresh(k.equals("en")); if(d.a.equals(o.a)) d.a=n.a; if(d.b.equals(o.b)) d.b=n.b; if(d.fa.equals(o.fa)) d.fa=n.fa; if(d.fb.equals(o.fb)) d.fb=n.fb; if(d.venue.equals(o.venue)) d.venue=n.venue; if(d.area.equals(o.area)) d.area=n.area; if(d.host.equals(o.host)) d.host=n.host; if(d.msg.equals(o.msg)) d.msg=n.msg; }
 
   // ---------- লিংকে তথ্য ভরা ----------
   static String pack(D d){ String z="~"; return "1"+z+d.type+z+d.tpl+z+d.lang+z+d.pal+z+d.skin+z+cln(d.a)+z+cln(d.b)+z+cln(d.fa)+z+cln(d.fb)+z+d.date+z+d.time+z+cln(d.venue)+z+cln(d.area)+z+cln(d.host)+z+cln(d.msg)+z+cln(d.phone)+z+cln(d.map)+z+cln(d.lines)+z+d.style+z+cln(d.looks)+z+"."; }

@@ -1,0 +1,8 @@
+'use strict';
+{const un=s=>EN?String(s):bn(String(s)),now=new Date(Date.now()+6*36e5),z=todayNames(now.getUTCFullYear(),now.getUTCMonth()+1,now.getUTCDate(),EN);
+const d=fresh(EN);[d.a,d.b]=z;d.tpl=CONFIG.HERO||todayTpl(now.getUTCFullYear(),now.getUTCMonth()+1,now.getUTCDate());$('#a').value=d.a;$('#b').value=d.b;
+const p=new Player($('#c'),d,{w:480});window.players=[p];const q=new URLSearchParams(location.search),ref=q.get('utm_campaign')||q.get('utm_content')||'';
+const price=()=>d.tpl==='cartoon'?CONFIG.PRICE.cartoon:CONFIG.PRICE.video,tk=n=>'৳'+un(n.toLocaleString('en-IN'));
+const up=()=>{$('#pr').textContent=tk(price());$('#go').href=wa(CONFIG.BRAND+tr(': দাওয়াত ভিডিও চাই')+tr('\nনাম: ')+names(d)+tr('\nডিজাইন: ')+tplInfo(d.tpl)[0]+tr('\nতারিখ: ')+tr('\nজায়গা: ')+(ref?'\n(ref: '+ref.slice(0,40)+')':''));$('#pk').innerHTML=tpls().filter(k=>k!=='jonmodin'&&!(CONFIG.OFF||[]).includes(k)).map(k=>`<button aria-pressed="${k===d.tpl}" data-k="${k}">${tplInfo(k)[0]}</button>`).join('');$$('#pk button').forEach(b=>b.onclick=()=>{d.tpl=b.dataset.k;p.fresh(0);p.go(true);up()})};up();
+$('#ctp').textContent=tr('বর, কনে, দাদু, দাদির কথায় কার্টুন দাওয়াতও হয়। কথাগুলো আপনার পছন্দে বদলে দেব। দাম ')+tk(CONFIG.PRICE.cartoon)+(EN?'.':'।');
+let once;const nm=()=>{d.a=$('#a').value||z[0];d.b=$('#b').value||z[1];if(d.tpl!=='cartoon'&&(p.t<5.8||p.t>9))p.t=6.4;p.draw();up();if(!once){once=1;pixel('CustomizeProduct')}};$('#a').oninput=$('#b').oninput=nm;$('#go').onclick=()=>{pixel('Contact');const o=Object.assign(new D(),d,{date:''});order(o,d.tpl==='cartoon'?'cartoon':'video')};pixel('ViewContent')}

@@ -16,7 +16,7 @@ class Mp4 {
       c.configure(f,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE); c.start();
       Bitmap b=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888); Canvas k=new Canvas(b); AG g=new AG(W/1080.0); g.img=img; int[] px=new int[W*H]; int n=(int)(Art.dur(d)*FPS),i=0; boolean fed=false,done=false; MediaCodec.BufferInfo q=new MediaCodec.BufferInfo(); int si=0; boolean ready=false; long stuck=System.currentTimeMillis();
       while(!done){
-        if(!fed){ if(!ready&&i<n){ k.save(); k.scale(W/1080f,W/1080f); g.on(k); Art.frame(g,i/(double)FPS,d); if(!clean) Art.mark(g,C.BRAND); k.restore(); b.getPixels(px,0,W,0,0,W,H); ready=true; }
+        if(!fed){ if(!ready&&i<n){ k.save(); k.scale(W/1080f,W/1080f); g.on(k); Art.frame(g,i/(double)FPS,d); if(!clean) Art.mark(g,C.BRAND,d); k.restore(); b.getPixels(px,0,W,0,0,W,H); ready=true; }
           int in=c.dequeueInputBuffer(5000); if(in>=0){ long us=i*1000000L/FPS; if(i>=n){ c.queueInputBuffer(in,0,0,us,MediaCodec.BUFFER_FLAG_END_OF_STREAM); fed=true; } else { int size=c.getInputBuffer(in).capacity(); Image im=c.getInputImage(in); if(im==null) throw new Exception("no input image"); yuv(px,im); c.queueInputBuffer(in,0,Math.min(size,W*H*3/2),us,0); i++; ready=false; if(i%4==0) tick.at(0.05+0.93*i/n); } stuck=System.currentTimeMillis(); } }
         int o; while((o=c.dequeueOutputBuffer(q,fed?5000:0))!=MediaCodec.INFO_TRY_AGAIN_LATER){
           if(o==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED){ vt=m.addTrack(c.getOutputFormat()); int at=af==null?-1:m.addTrack(af); m.start(); started=true; for(Bit z:snd) if(at>=0) m.writeSampleData(at,ByteBuffer.wrap(z.b),z.i); }

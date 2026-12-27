@@ -26,5 +26,12 @@ public class S {
   public double oy=0;
   public double y0=0;
   public double y1=0;
+  public String offer="";
+  public String off="";
+  public String wbn="";
+  public String wen="";
+  public int yy=2026;
+  public int mm=12;
+  public int dd=27;
   public D d=new D();
 }
