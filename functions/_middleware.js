@@ -5,6 +5,13 @@ import { cards, latest } from '../lib/feed.js';
 import { today } from '../lib/today.js';
 export async function onRequest(c) {
   const { request, env, next } = c, u = new URL(request.url), p = u.pathname;
+  // ২৮ ডিসেম্বর ২০২৬: মালিক চান একটাই ওয়েবসাইট আর একটাই অ্যাডমিন প্যানেল। সব পাতা এখন Design Masters-এ যায়।
+  // অ্যাপের জন্য /api আর আগের অতিথির লিংক /d চালু আছে। আগের সাইট ফেরাতে এই ব্লকটা মুছলেই হবে।
+  if ((request.method === 'GET' || request.method === 'HEAD') && !p.startsWith('/d/') && !(p.startsWith('/api/') && !p.startsWith('/api/admin')) && !/\.(js|css|woff2?|webp|png|jpe?g|svg|txt|json)$/.test(p)) {
+    const to = 'https://designmasters.pages.dev', en = p === '/en' || p.startsWith('/en/');
+    return Response.redirect(to + (p.startsWith('/admin') || p.startsWith('/api/admin') ? '/admin' : p.includes('privacy') ? (en ? '/privacy' : '/bn/privacy') : (en ? '' : '/bn') + '/invitation-maker'), 302);
+  }
+  if (p.startsWith('/api/admin')) return new Response('{"error":"moved"}', { status: 410, headers: { 'content-type': 'application/json' } });
   const res = await next();
   if (request.method !== 'GET' || p.startsWith('/api/') || p.startsWith('/admin') || !/text\/html/.test(res.headers.get('content-type') || '') || res.status !== 200) return res;
   try {

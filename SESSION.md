@@ -2,6 +2,9 @@
 
 নতুন চ্যাট বা নতুন ডেভেলপার এই ফাইলটা আগে পড়ুন। গোপন কোনো চাবি এখানে নেই।
 
+## এখনকার অবস্থা (২৮ ডিসেম্বর ২০২৬)
+দাওয়াত কার্ড এখন Design Masters ওয়েবসাইটের ভেতরে (repo `Shazib11/designmasters`, `src/invite/`)। বানানোর পাতা https://designmasters.pages.dev/dawat , একমাত্র অ্যাডমিন https://designmasters.pages.dev/admin । এই পুরোনো সাইটের সব পাতা আর `/admin` সেখানে চলে যায় (`functions/_middleware.js`)। নতুন কাজ সেখানেই করুন।
+
 ## কী জিনিস
 nimontron.net-এর মতো ব্যবসা, নিজের নামে: বাংলা আর ইংরেজি ওয়েবসাইট, আলাদা নেটিভ Android অ্যাপ (WebView না), Facebook বুস্টের ল্যান্ডিং পেজ, অ্যাডমিন প্যানেল। মালিকের সঙ্গে Banglish-এ কথা বলতে হয়।
 
